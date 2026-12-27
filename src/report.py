@@ -175,7 +175,7 @@ The {main} main images came from only {samples} blood samples. Scene effects cha
 **Aged-only camera test.** {camera_code} (separate camera) is a single aged acquisition paired with F(2). No fresh image from that instrument was tested. The study cannot separate the effects of camera, lighting and acquisition setting.
 
 **Forensic use.** This research prototype is not a validated forensic tool. Its predictions must not be used as forensic evidence."""
-    parts=["# "+TITLE, "**Name** [NAME]\n\n**Enrolment no.** [ENROLMENT NO]\n\n**Supervisor** [SUPERVISOR]\n\n**Department** [DEPARTMENT]\n\n**Date** [DATE]"]
+    parts=["# "+TITLE, "**Name** [Dipyayan Sinha]\n\n**Enrolment no.** [042200300004014]\n\n**Supervisor** [Dr. Sourav Dey Roy]\n\n**Department** [C.S.E (Cyber Security)]\n\n**Date** [31/12/26]"]
     add=parts.append
     def section(title,body,files,level=2):
         add("#"*level+" "+title+"\n\n"+body.strip()+"\n\n<!-- sources -->\n"+
