@@ -1,0 +1,1 @@
+# Dataset setup uses PowerShell 7, Git and curl. No Python packages needed yet.
