@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#97304c"
+backgroundColor = "#faf9f7"
+secondaryBackgroundColor = "#f1efed"
+textColor = "#222934"
+
+[server]
+headless = true
+address = "127.0.0.1"
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
