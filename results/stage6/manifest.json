@@ -1,5 +1,5 @@
 {
-  "git_commit": "9b688bf1e3ea732d4f844c09ec9d19892f38f122",
+  "git_commit": "f52c7bdfa3d3905aab0447a0dfd46fc5cd800768",
   "config": {
     "seed": 42,
     "app_assets": {
@@ -210,11 +210,14 @@
     "results/stage3/distances.csv": "ca1a5e95e5e01ce32a7b78604eaa99a08e9fbfb4e9396995e444308b2b9b544a",
     "results/stage2/features.csv": "8fa86b327b431fd21d88b385efc980f21e389bdd495c6220934b2c2161e1c959",
     "results/stage2/f2k.csv": "4d34e56bcf76d14783bb09afe411cf3365209d38dcd88300b6f8eb279b44273b",
+    "results/stage7/manifest.json": "6c9dc91eb3a5f8d95ff0c073acdce846b3b73f3632efa3dea27a219439fe624c",
+    "results/stage7/per_seed.csv": "21060a9d3f8f0311508bf6e17ed9917c2e55d72e11395f0938b68ed0f7314392",
+    "results/stage7/per_image.csv": "3438148bbec3707db3cf18b93b356dea8d34353b54f658c7de7b1efbc90bb381",
     "results/stage3/shuffle_distribution.csv": "203a0213044bf105f4091c07226125008b33e8cb165ecd5bc84dd3a1700deb0c",
     "results/stage4/camera.csv": "62a68dfcc8ca498000762ec9803e2a60034569f1c5d0097c423a3394aeddcdb4",
     "results/stage6/mask_manifest.json": "d19e312e946bd9a4468a300e6b20bfb5557a51bc20bdb8dc2383a15e98d1af1a",
     "results/stage6/camera_bands.json": "d6aa5719b8ed73ff10b37ca9b42596605331decc472f5186b372e644959b455b",
     "config.json": "f6aeca3dcb2021f0797f97d271474dfa75a8bbf3c43c08ad5b807464c22cf679"
   },
-  "report_sha256_lf": "02bcc332c0fd2198db3ad37a9aa1d949e8c2f2ef67f777c3c8fabc34062f5645"
+  "report_sha256_lf": "c52146fb9fc0d3ab3dac5ff0d43c4fb4a292068a8d7db6ee7a8d3026d8cbd146"
 }

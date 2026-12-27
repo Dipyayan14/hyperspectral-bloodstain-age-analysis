@@ -12,14 +12,14 @@
 
 ## Abstract
 
-**Fresh versus aged.** A RandomForest trained on raw spectra classified **12/13 images correctly** under leave-one-scene-out validation (LOSO) with 256 training pixels per image. With all eligible training pixels it classified **11/13** correctly. The post hoc training-label permutation test gave **p = 0.016** for the fixed draw.
+**Fresh versus aged.** A RandomForest trained on raw spectra classified **12/13 images correctly** under leave-one-scene-out validation (LOSO) with 256 training pixels per image and prespecified seed 42. Across 10 additional forest seeds, it classified 11–12 of 13 images correctly with the same training draw. With all eligible training pixels it classified **11/13** correctly. The post hoc training-label permutation test gave **p = 0.016** for the fixed draw.
 
 Hour-level regression did not achieve usable age estimation. The forest's mean absolute error was 83.05 hours. Four-class generalization could not be established because the only main-camera image in the 48-hour class had no same-class training example when held out.
 
 The 13 main images came from only 3 blood samples. Scene effects changed decisions. The observed camera shift was concentrated at the spectral ends. Between 450 and 900 nm, the camera pair was closer than either age pair. These observations support further study of broad age groups. They cannot establish a forensic dating method.
 
 <!-- sources -->
-Sources — [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage3/skipped.csv](results/stage3/skipped.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage6/sources.json](results/stage6/sources.json).
+Sources — [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage3/skipped.csv](results/stage3/skipped.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage7/per_seed.csv](results/stage7/per_seed.csv), [results/stage7/manifest.json](results/stage7/manifest.json), [results/stage6/sources.json](results/stage6/sources.json).
 
 ## Introduction and aim
 
@@ -163,6 +163,17 @@ The permutation test found 7 of 500 replicates at least as high as the observed 
 <!-- sources -->
 Sources — [results/stage4/binary_images.csv](results/stage4/binary_images.csv), [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv), [results/stage3/metrics.csv](results/stage3/metrics.csv), [results/stage3/shuffle_distribution.csv](results/stage3/shuffle_distribution.csv), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage4/null.csv](results/stage4/null.csv).
 
+#### Seed stability
+
+The forest seed (42) was fixed in advance. Its 12/13 result remains the headline. We kept the LOSO folds, raw bands and original draw of 256 training pixels per image fixed. Changing only the forest seed (200–209) with 32 trees gave 11–12 of 13 images correct across 10 runs. Across these seeds, D(1), E(7) and F(2) changed class.
+
+In the sensitivity check with 200 trees and the same seeds, the forest classified 12–13 of 13 images correctly and only D(1) changed class.
+
+![Fresh pixel votes across forest seeds for each held-out image](results/stage7/seed_stability.png)
+
+<!-- sources -->
+Sources — [results/stage7/seed_check.csv](results/stage7/seed_check.csv), [results/stage7/per_seed.csv](results/stage7/per_seed.csv), [results/stage7/per_image.csv](results/stage7/per_image.csv), [results/stage7/manifest.json](results/stage7/manifest.json), [results/stage4/votes.csv](results/stage4/votes.csv).
+
 ### Camera tests
 
 Both test images are aged. The binary RF decisions and fresh-vote totals are shown below. No camera test informed selection.
@@ -200,12 +211,12 @@ The strongest signal was broad separation of fresh and aged images. The raw fore
 
 The dataset authors observed the largest spectral changes in the first hours and only minor changes after day 1 ([section 2.5](https://arxiv.org/abs/2008.10254)), consistent with broad fresh/aged separation and the failure to reliably distinguish 7 d from 21 d.
 
-The fixed-budget binary RF result under LOSO depended on the feature set, with balanced accuracy of 93.75% for raw bands, 73.75% for raw plus depths and 37.5% for depths alone. Raw bands were designated the default before fitting (see [STAGE3.md](STAGE3.md) and [config.json](config.json) at commit `478afba`). The main models used a single seed (42) and the forest used 32 trees, so another seed could change the decisions for E(7) and E(21), whose votes were close to the threshold.
+The fixed-budget binary RF result under LOSO depended on the feature set, with balanced accuracy of 93.75% for raw bands, 73.75% for raw plus depths and 37.5% for depths alone. Raw bands were designated the default before fitting (see [STAGE3.md](STAGE3.md) and [config.json](config.json) at commit `478afba`). The main models used a single seed (42) and the forest used 32 trees. Despite their similarly narrow margins at the original seed, E(7) changed class across forest seeds while E(21) stayed correctly classified as aged.
 
 The paired camera images received the same binary label despite a substantial spectral difference. The measured end-band contribution does not identify its physical cause. The red-edge exclusions select pixels according to slope location, so comparisons on that subset remain exploratory. Neither voting margins nor the permutation result justify dating an unknown stain.
 
 <!-- sources -->
-Sources — [results/stage3/metrics.csv](results/stage3/metrics.csv), [results/stage3/sensitivity.csv](results/stage3/sensitivity.csv), [results/stage3/edge_coverage.csv](results/stage3/edge_coverage.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage3/manifest.json](results/stage3/manifest.json), [results/stage4/binary_images.csv](results/stage4/binary_images.csv), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage6/sources.json](results/stage6/sources.json).
+Sources — [results/stage3/metrics.csv](results/stage3/metrics.csv), [results/stage3/sensitivity.csv](results/stage3/sensitivity.csv), [results/stage3/edge_coverage.csv](results/stage3/edge_coverage.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage3/manifest.json](results/stage3/manifest.json), [results/stage4/binary_images.csv](results/stage4/binary_images.csv), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage7/per_image.csv](results/stage7/per_image.csv), [results/stage6/sources.json](results/stage6/sources.json).
 
 ## Limitations
 
@@ -251,6 +262,7 @@ python run.py stage1
 python run.py stage2
 python run.py stage3
 python run.py stage4
+python run.py seedcheck
 python run.py assets
 python -m src.audit_assets
 python run.py stage6
@@ -268,6 +280,7 @@ The HyperBlood.zip dataset archive has MD5 fb0eb022d05c90b0781550d9759a8f49, as 
 | [results/stage4/manifest.json](results/stage4/manifest.json) | 6aff7004bc |
 | [results/app_assets/manifest.json](results/app_assets/manifest.json) | 80f427545b |
 | [results/stage6/mask_manifest.json](results/stage6/mask_manifest.json) | 0c60b26454 |
+| [results/stage7/manifest.json](results/stage7/manifest.json) | 9c0c3301ee |
 
 <!-- sources -->
 Sources — [results/stage6/sources.json](results/stage6/sources.json), [results/stage3/manifest.json](results/stage3/manifest.json), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage6/manifest.json](results/stage6/manifest.json).
