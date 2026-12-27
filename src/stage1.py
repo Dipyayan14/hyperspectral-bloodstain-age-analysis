@@ -66,7 +66,8 @@ def run():
     print(f"Overlap {lo:.4f} to {hi:.4f} nm. Kept SOC710 bands outside range: {outside}")
     print("Total removed", sum(r["removed"] for r in results), "used", sum(r["used"] for r in results))
     print("SOC710 dropped", [(d["index"], float(d["nm"])) for d in next(r for r in results if not r["external"])["dropped"]])
-    log = dict(git_commit=git("rev-parse", "HEAD"), git_status=git("status", "--porcelain"),
+    log = dict(git_commit=git("rev-parse", "HEAD"),
+               source_status=git("status", "--porcelain", "--", ".", ":(exclude)results"),
                python=platform.python_version(), config=cfg, sha256=hashes,
                dependencies=Path("requirements.txt").read_text().splitlines(),
                doi=setup["config"]["doi"], overlap_nm=[lo, hi], outside=outside, images=results)
