@@ -1,5 +1,6 @@
 {
   "seed": 42,
+  "app_assets": {"rgb_nm":[640,550,460],"percentiles":[2,98],"gamma":1.6,"max_side":560},
   "stage4": {
     "seed": 42,
     "replicates": 500,

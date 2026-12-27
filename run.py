@@ -8,7 +8,7 @@ import subprocess
 def main():
     os.chdir(Path(__file__).resolve().parent)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4"])
+    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4", "assets"])
     args = parser.parse_args()
     if args.stage == "setup":
         subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/setup.ps1"], check=True)
@@ -21,7 +21,9 @@ def main():
             for name in ("MPLCONFIGDIR", "JUPYTER_RUNTIME_DIR", "IPYTHONDIR", "JUPYTER_CONFIG_DIR"):
                 os.environ[name] = str(Path(cache).resolve())
             os.environ["MPLBACKEND"] = "Agg"
-            if args.stage == "stage1":
+            if args.stage == "assets":
+                from src.assets import run
+            elif args.stage == "stage1":
                 from src.stage1 import run
             elif args.stage == "stage2":
                 from src.features import run
@@ -41,7 +43,8 @@ def main():
                 from src.stage3_report import render
                 verify()
                 render()
-        print(f"{args.stage} complete. See results/{args.stage}.")
+        folder = "app_assets" if args.stage == "assets" else args.stage
+        print(f"{args.stage} complete. See results/{folder}.")
 
 
 if __name__ == "__main__":
