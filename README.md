@@ -28,6 +28,7 @@ python run.py stage1
 python run.py stage2
 python run.py stage3
 python run.py stage4
+python run.py seedcheck
 python run.py assets
 python -m src.audit_assets
 python run.py stage6
@@ -78,6 +79,8 @@ Run `python tests/smoke_app.py` to check all pages and controls in a temporary c
 ## Stage 6 · Report and audits
 
 `python -m src.audit_assets` requires raw inputs. It verifies the painted class-1 pixels at source resolution and compares all resized outputs with the saved images. See the [mask audit](results/stage6/mask_check.csv). The downsampled display mask naturally contains fewer pixels.
+
+Run `python run.py seedcheck` after Stage 4 to reproduce [seed stability](results/stage7/per_seed.csv). The command first verifies the original seed-42 votes using the saved draw. It then varies the forest seed from 200 through 209 at 32 trees and repeats those seeds at 200 trees for sensitivity only. The [image summary](results/stage7/per_image.csv) and [figure](results/stage7/seed_stability.png) exclude the reference.
 
 `python run.py stage6` rebuilds REPORT.md and the spectral-end calculation from saved files. It requires a Git checkout and performs no training. Edit the renderer in src/report.py to change report text. The report and app must use the same headings. The study-specific interpretation must be reviewed if inputs change.
 

@@ -127,7 +127,24 @@ def build():
     aged=design["aged_floor_h"]
     last=max(float(r["age_hours"]) for r in ages if float(r["age_hours"])<early)
     camera_code=b["config"]["cross_instrument"]["code"]
-    abstract=f"""**Fresh versus aged.** A RandomForest trained on raw spectra classified **{fixed['correct']}/{main} images correctly** under leave-one-scene-out validation (LOSO) with {k} training pixels per image. With all eligible training pixels it classified **{full['correct']}/{main}** correctly. The post hoc training-label permutation test gave **p = {test['p']:.3f}** for the fixed draw.
+    seed_cfg=js("stage7/manifest")["config"]
+    seeds=seed_cfg["seeds"]
+    primary,sensitivity=seed_cfg["trees"]
+    per_seed=rows("stage7/per_seed")
+    per_image=rows("stage7/per_image")
+    def stability(count):
+        scores=[int(r["correct"]) for r in per_seed if int(r["trees"])==count and int(r["seed"]) in seeds]
+        assert len(scores)==len(seeds)
+        changed=[r["image"] for r in per_image if int(r["trees"])==count
+                 and 0<int(r["seeds_correct"])<len(seeds)]
+        span=f"{min(scores)}–{max(scores)}" if min(scores)!=max(scores) else str(scores[0])
+        switches="no image changed class"
+        if changed:
+            switches=(", ".join(changed[:-1])+" and " if len(changed)>1 else "")+changed[-1]+" changed class"
+        return f"{span} of {main} images",switches
+    span,changes=stability(primary)
+    larger,larger_changes=stability(sensitivity)
+    abstract=f"""**Fresh versus aged.** A RandomForest trained on raw spectra classified **{fixed['correct']}/{main} images correctly** under leave-one-scene-out validation (LOSO) with {k} training pixels per image and prespecified seed {cfg['seed']}. Across {len(seeds)} additional forest seeds, it classified {span} correctly with the same training draw. With all eligible training pixels it classified **{full['correct']}/{main}** correctly. The post hoc training-label permutation test gave **p = {test['p']:.3f}** for the fixed draw.
 
 Hour-level regression did not achieve usable age estimation. The forest's mean absolute error was {val(rf[-1]['mae_hours'])} hours. Four-class generalization could not be established because the only main-camera image in the {aged}-hour class had no same-class training example when held out.
 
@@ -165,7 +182,7 @@ The {main} main images came from only {samples} blood samples. Scene effects cha
             "Sources — "+", ".join(f"[{f}]({f})" for f in files.split())+".")
     refs="results/stage6/sources.json"
     prediction="results/stage4/binary_images.csv"
-    section("Abstract",abstract,"results/stage4/binary_groups.csv results/stage4/manifest.json results/stage4/regression.csv results/stage3/skipped.csv results/stage6/camera_bands.json "+refs)
+    section("Abstract",abstract,"results/stage4/binary_groups.csv results/stage4/manifest.json results/stage4/regression.csv results/stage3/skipped.csv results/stage6/camera_bands.json results/stage7/per_seed.csv results/stage7/manifest.json "+refs)
     add(f"## Introduction and aim\n\nHow much age information survives a change of scene? HyperBlood was built to study blood detection ([Romaszewski et al.](https://doi.org/{meta['journal_doi']})). {cite('Książek')} studied blood stain classification using hyperspectral images and deep neural networks. {cite('Bremmer')} documented biphasic oxy-hemoglobin oxidation in bloodstains, and {cite('Edelman')} investigated hyperspectral imaging for estimating stain age at crime scenes. We use HyperBlood’s annotated blood pixels to examine a different question. Can a model distinguish fresh from aged stains when every image of the test scene is withheld? We also evaluate continuous age and ordered age groups. The MR.ACKER handbook provided the project brief.")
     soc=a["config"]["soc710"]
     bands=share["bands"]
@@ -224,6 +241,12 @@ Under LOSO the fixed and all-pixel runs got {fixed['correct']}/{main} and {full[
 The permutation test found {test['at_least_observed']} of {test['n']} replicates at least as high as the observed balanced accuracy (p = {test['p']:.6f}). This test was chosen after reviewing the baseline results.
 
 ![Training-image shuffle distribution](results/stage4/permutation.png)""",prediction+" results/stage4/binary_groups.csv results/stage3/metrics.csv results/stage3/shuffle_distribution.csv results/stage4/manifest.json results/stage4/null.csv",3)
+    section("Seed stability",f"""The forest seed ({cfg['seed']}) was fixed in advance. Its {fixed['correct']}/{main} result remains the headline. We kept the LOSO folds, raw bands and original draw of {k} training pixels per image fixed. Changing only the forest seed ({min(seeds)}–{max(seeds)}) with {primary} trees gave {span} correct across {len(seeds)} runs. Across these seeds, {changes}.
+
+In the sensitivity check with {sensitivity} trees and the same seeds, the forest classified {larger} correctly and only {larger_changes}.
+
+![Fresh pixel votes across forest seeds for each held-out image](results/stage7/seed_stability.png)""",
+            "results/stage7/seed_check.csv results/stage7/per_seed.csv results/stage7/per_image.csv results/stage7/manifest.json results/stage4/votes.csv",4)
     section("Camera tests","Both test images are aged. The binary RF decisions and fresh-vote totals are shown below. No camera test informed selection.\n\n"+table(["SOC710 training","Budget","Image","Fresh pixels","Prediction"],[
         ["All images" if r["protocol"]=="camera_i" else "Without F(2)",str(k) if r["budget"]=="fixed" else "All",r["image"],r["fresh_votes"]+"/"+r["pixels"],r["prediction"]] for r in rows("stage4/camera")]),"results/stage4/camera.csv results/stage3/camera.csv",3)
     section("Camera shift",camera,"results/stage3/distances.csv results/stage6/camera_bands.json results/stage2/features.csv results/stage2/f2k.csv",3)
@@ -232,13 +255,13 @@ The permutation test found {test['at_least_observed']} of {test['n']} replicates
 
 The dataset authors observed the largest spectral changes in the first hours and only minor changes after day 1 ([section {sections['spectra']}]({meta['paper_url']})), consistent with broad fresh/aged separation and the failure to reliably distinguish {rf[2]['age_group']} from {rf[3]['age_group']}.
 
-The fixed-budget binary RF result under LOSO depended on the feature set, with balanced accuracy of {pct(rc['balanced_accuracy'])} for raw bands, {pct(metric('C','RF',features='raw_depths')['balanced_accuracy'])} for raw plus depths and {float(metric('C','RF',features='depths')['balanced_accuracy']):.1%} for depths alone. Raw bands were designated the default before fitting (see [STAGE3.md](STAGE3.md) and [config.json](config.json) at commit `{c['git_commit'][:7]}`). The main models used a single seed ({cfg['seed']}) and the forest used {forest['n_estimators']} trees, so another seed could change the decisions for E(7) and E(21), whose votes were close to the threshold.
+The fixed-budget binary RF result under LOSO depended on the feature set, with balanced accuracy of {pct(rc['balanced_accuracy'])} for raw bands, {pct(metric('C','RF',features='raw_depths')['balanced_accuracy'])} for raw plus depths and {float(metric('C','RF',features='depths')['balanced_accuracy']):.1%} for depths alone. Raw bands were designated the default before fitting (see [STAGE3.md](STAGE3.md) and [config.json](config.json) at commit `{c['git_commit'][:7]}`). The main models used a single seed ({cfg['seed']}) and the forest used {forest['n_estimators']} trees. Despite their similarly narrow margins at the original seed, E(7) changed class across forest seeds while E(21) stayed correctly classified as aged.
 
-The paired camera images received the same binary label despite a substantial spectral difference. The measured end-band contribution does not identify its physical cause. The red-edge exclusions select pixels according to slope location, so comparisons on that subset remain exploratory. Neither voting margins nor the permutation result justify dating an unknown stain.""","results/stage3/metrics.csv results/stage3/sensitivity.csv results/stage3/edge_coverage.csv results/stage6/camera_bands.json results/stage3/manifest.json results/stage4/binary_images.csv results/stage4/regression.csv "+refs)
+The paired camera images received the same binary label despite a substantial spectral difference. The measured end-band contribution does not identify its physical cause. The red-edge exclusions select pixels according to slope location, so comparisons on that subset remain exploratory. Neither voting margins nor the permutation result justify dating an unknown stain.""","results/stage3/metrics.csv results/stage3/sensitivity.csv results/stage3/edge_coverage.csv results/stage6/camera_bands.json results/stage3/manifest.json results/stage4/binary_images.csv results/stage4/regression.csv results/stage7/per_image.csv "+refs)
     section("Limitations",limits,refs+" data/ages.csv "+prediction+" results/stage4/binary_groups.csv results/stage4/manifest.json")
     add("## Ethics and responsible use\n\nThis secondary analysis uses published spectra and annotations. No new specimens were collected. The authors retain credit for the data. Changes include masking, band selection, normalization and downsampled previews. The viewer offers no upload or casework function. Do not use these results to infer an incident time, implicate a person or support a legal decision.")
     section("Future work",f"Collect independent donors across substrates and environments. Acquire intermediate time points between {early} and {aged} hours. Use paired multi-camera data at each time point, mixing-aware features and donor-held-out evaluation. Reserve an external cohort before selecting a final analysis.",refs+" data/ages.csv")
-    manifests=["stage1/spectra","stage2/manifest","stage3/manifest","stage4/manifest","app_assets/manifest","stage6/mask_manifest"]
+    manifests=["stage1/spectra","stage2/manifest","stage3/manifest","stage4/manifest","app_assets/manifest","stage6/mask_manifest","stage7/manifest"]
     section("Reproducibility",f"""See [Windows setup and runtimes](README.md). Run the commands below in order for a full reproduction. The saved report and viewer can be checked without model fitting. Sampling and model seed {cfg['seed']} was fixed. Shuffle seeds ran from {min(cfg['shuffle_seeds'])} to {max(cfg['shuffle_seeds'])}. The permutation generator combines seed {test_seed(d)} with the replicate and scene-fold indices.
 
 ```powershell
@@ -247,6 +270,7 @@ python run.py stage1
 python run.py stage2
 python run.py stage3
 python run.py stage4
+python run.py seedcheck
 python run.py assets
 python -m src.audit_assets
 python run.py stage6

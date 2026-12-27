@@ -16,6 +16,71 @@ sys.path.insert(0,str(ROOT))
 from src import report
 
 
+def check_seeds():
+    base=ROOT/"results/stage7"
+    info=report.js("stage7/manifest")
+    config=info["config"]
+    seeds=list(range(200,210))
+    assert config["seeds"]==seeds and config["trees"]==[32,200]
+    assert config["sampling_seed"]==config["reference_seed"]==42
+    assert config["stage3"]==report.js("stage3/manifest")["config"]
+    assert config["stage3"]["train_per_image"]==256
+    assert config["stage3"]["forest"]==dict(n_estimators=32,max_features="sqrt",max_depth=12,min_samples_leaf=5)
+    for folder,files in [(ROOT/"results/stage2",info["inputs"]),
+                         (ROOT,info["additional_inputs"]),(base,info["outputs"])]:
+        for name,sha in files.items():
+            assert hashlib.sha256((folder/name).read_bytes()).hexdigest()==sha,name
+    ref={r["image"]:r for r in report.rows("stage4/votes")
+         if r["protocol"]=="LOSO" and r["budget"]=="fixed"}
+    assert len(ref)==13
+    jobs=[("reference",32,42)]+[(label,n,s) for label,n in
+          [("stability",32),("sensitivity",200)] for s in seeds]
+    def index(name,keys):
+        rows=report.rows("stage7/"+name)
+        by_key={tuple(r[k] for k in keys):r for r in rows}
+        assert len(by_key)==len(rows)
+        return by_key
+    votes=index("seed_check",["trees","seed","image"])
+    summaries=index("per_seed",["trees","seed"])
+    images=index("per_image",["trees","image"])
+    assert len(votes)==len(jobs)*len(ref) and len(summaries)==len(jobs)
+    assert len(images)==2*len(ref)
+    pooled=defaultdict(list)
+    for run,count,seed in jobs:
+        key=(str(count),str(seed))
+        summary=summaries[key]
+        assert summary["run"]==run and int(summary["images"])==len(ref)
+        hits=defaultdict(list)
+        wrong=[]
+        for code,original in ref.items():
+            r=votes[key+(code,)]
+            assert r["run"]==run and r["truth"]==original["truth"]
+            fresh,total=int(r["fresh_votes"]),int(r["pixels"])
+            assert 0<=fresh<=total==int(original["pixels"])
+            assert float(r["fresh_fraction"])==fresh/total
+            assert r["prediction"]==("fresh" if 2*fresh>=total else "aged")
+            correct=int(r["truth"]==r["prediction"])
+            assert int(r["correct"])==correct
+            hits[r["truth"]].append(correct)
+            if not correct:
+                wrong.append(code)
+            if seed==42:
+                assert all(r[k]==v for k,v in original.items() if k not in ("protocol","budget"))
+            else:
+                pooled[str(count),code].append((fresh/total,correct))
+        assert int(summary["correct"])==len(ref)-len(wrong)
+        assert summary["misclassified"]=="; ".join(wrong)
+        assert math.isclose(float(summary["balanced_accuracy"]),mean(mean(h) for h in hits.values()))
+    for key,values in pooled.items():
+        r=images[key]
+        fractions,correct=zip(*values)
+        assert r["truth"]==ref[key[1]]["truth"] and int(r["seeds"])==len(seeds)
+        assert int(r["seeds_correct"])==sum(correct)
+        for func in [mean,min,max]:
+            assert float(r[func.__name__+"_fresh"])==func(fractions)
+    print(f"PASS: {len(votes)} seed-image decisions, {len(jobs)} runs, {len(images)} summaries")
+
+
 def check():
     manifest=report.js("stage6/manifest")
     expected,ends=report.build()
@@ -96,6 +161,7 @@ def check():
         hits+=score>=observed
     assert len(null)==test["n"] and hits==test["at_least_observed"]
     close((hits+1)/(len(null)+1),test["p"])
+    check_seeds()
     words=len(actual.split("## Abstract\n")[1].split("<!-- sources -->")[0].split())
     assert words<=200
     print(f"PASS: {len(got)} numeric occurrences, {words} abstract words, {len(null)} permutation scores. Saved sources and local links verified.")
