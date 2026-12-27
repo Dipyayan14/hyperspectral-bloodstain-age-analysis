@@ -65,7 +65,8 @@ def run():
     if hashes != previous["sha256"]:
         raise ValueError("Stage 1 inputs changed")
     (OUT/"spectra.json").write_text(json.dumps(info,allow_nan=False)+"\n")
-    manifest = dict(config=cfg,git_commit=git("rev-parse","HEAD"),source_status=git("status","--porcelain","--",".",":(exclude)results"),
+    manifest = dict(config=cfg,git_commit=git("rev-parse","HEAD"),requirements=Path("requirements.txt").read_text().splitlines(),
+                    source_status=git("status","--porcelain","--",".",":(exclude)results"),
                     sha256=hashes,stage1=digest(stage1),std="population SD over median-normalized class 1 pixels",
                     outputs={p.name:digest(p) for p in OUT.iterdir() if p.name!="manifest.json"})
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")

@@ -65,3 +65,19 @@ The raw binary forest classified 12 of 13 images correctly under LOSO with the f
 The observed LOSO balanced accuracy of 93.75% was matched or exceeded by 7 of 500 training-label permutation replicates. The one-sided Monte Carlo p-value including the plus-one correction was 0.01597. This post hoc check is conditional on the training-label shuffle scheme. Overlapping folds, shared specimens and the small image count limit inference about new donors.
 
 The raw forest's LOSO median multiplicative error was 1.237 times. The 8 early images dominate the median. MAE reached 111.33 hours at 7 days and 407.41 hours at 21 days. A strong binary result cannot establish precise dating.
+
+## Limitations
+
+**Samples and setting.** The dataset comes from 3 blood samples provided by the authors. All images were acquired in one room at about 15 °C. Performance in other environments or on new donors is unknown.
+
+**Approximate ages.** The age labels are approximate. There are no images between the last early observation at about 5.8 h and the next observation at 48 h. The fresh and aged classes leave this interval untested.
+
+**Repeated scenes.** Only scenes E and F have multiple time points. Pixels from the same image share acquisition conditions. The main analysis has 13 images, and its uncertainty intervals are wide.
+
+**A consistent error.** The binary RandomForest classified D(1), a fresh image, as aged in both grouped protocols at both training budgets.
+
+**Thin voting margins.** In the fixed-draw scene holdout, 46.57% of E(7) pixels and 48.19% of E(21) pixels voted fresh. Both are aged. With all training pixels, E(7) crossed the 50% threshold and was misclassified. Vote fractions measure pixel agreement, not confidence.
+
+**Camera coverage.** The camera test contains only aged examples. F(2k) (separate camera) is a single acquisition paired with F(2). No fresh example from the separate camera was tested.
+
+**Forensic use.** This research prototype is not a validated forensic tool. Its predictions must not be used as forensic evidence.
