@@ -8,7 +8,7 @@ import subprocess
 def main():
     os.chdir(Path(__file__).resolve().parent)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["setup", "stage1", "stage2"])
+    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3"])
     args = parser.parse_args()
     if args.stage == "setup":
         subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/setup.ps1"], check=True)
@@ -23,8 +23,12 @@ def main():
             os.environ["MPLBACKEND"] = "Agg"
             if args.stage == "stage1":
                 from src.stage1 import run
-            else:
+            elif args.stage == "stage2":
                 from src.features import run
+            else:
+                for name in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+                    os.environ[name] = "1"
+                from src.models import run
             run()
         print(f"{args.stage} complete. See results/{args.stage}.")
 
