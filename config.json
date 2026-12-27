@@ -4,6 +4,13 @@
   "uncertain_class": 8,
   "markers_nm": [542, 576],
   "normalization": "per_pixel_median",
+  "stage2": {
+    "cap_per_image": 2000,
+    "replace": false,
+    "grid_tolerance_nm": 0.000001,
+    "default_features": "median_normalized_bands",
+    "uncertainty_unit": "image_or_image_group"
+  },
   "soc710": {
     "bands": 128,
     "drop_indices": [0, 1, 2, 3, 4, 48, 49, 50, 121, 122, 123, 124, 125, 126, 127],
