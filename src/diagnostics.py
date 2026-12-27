@@ -51,9 +51,15 @@ def panels(scores, rows, fraction, out, projection, seed):
     fig, ax = plt.subplots(figsize=(10,5.5))
     ax.scatter(*scores.T,s=6,color="#a3b3c4",alpha=.23,lw=0,label="SOC710 fit")
     f2 = scores.reshape(len(rows),-1,2)[[r["code"] for r in rows].index("F(2)")]
+    zoom = ax.inset_axes([.46,.49,.28,.39])
+    zoom.set_title("Image means", fontsize=10)
+    zoom.tick_params(labelsize=8)
+    zoom.margins(.35)
+    zoom.grid(color="#e6ebf0")
     for data, marker, color, label in [(f2,"o","#006e79","F(2)"),(projection,"^","#c7441d","F(2k) projected")]:
         ax.scatter(*data.T,marker=marker,s=11,alpha=.32,c=color,lw=0)
         ax.scatter(*data.mean(axis=0),marker=marker,s=125,c=color,edgecolor="white",label=label)
+        zoom.scatter(*data.mean(axis=0),marker=marker,s=100,c=color)
     ax.set(xlabel=f"PC1 ({fraction[0]:.1%})",ylabel=f"PC2 ({fraction[1]:.1%})")
     ax.set_title("Cross-instrument projection   /   F(2k) excluded from PCA fit",loc="left",pad=15)
     ax.legend(frameon=False)
