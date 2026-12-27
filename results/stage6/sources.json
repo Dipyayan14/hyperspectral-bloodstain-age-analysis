@@ -19,7 +19,7 @@
   "samples": 3,
   "temperature_C": 15,
   "age_table": 1,
-  "brief_credit": "MR.ACKER handbook (project brief, credited as supplied by the student)",
+  "brief_credit": "Project brief: MR.ACKER, Forensic Machine Learning Research Handbook, Premium Edition (Project 2). An educational publication whose projects are described as prototypes, not certified forensic products.",
   "design": {
     "early_ceiling_h": 6,
     "aged_floor_h": 48,
@@ -29,5 +29,26 @@
       900
     ],
     "hash": "SHA-256"
+  },
+  "journal_doi": "10.1016/j.forsciint.2021.110701",
+  "journal_year": 2021,
+  "papers": {
+    "Książek": [
+      "10.3390/s20226666",
+      "Książek K, Romaszewski M, Głomb P, Grabowski B, Cholewa M. Blood stain classification with hyperspectral imaging and deep neural networks. *Sensors* 20(22):6666, 2020."
+    ],
+    "Bremmer": [
+      "10.1371/journal.pone.0021845",
+      "Bremmer RH, de Bruin DM, de Joode M, Buma WJ, van Leeuwen TG, Aalders MCG. Biphasic oxidation of oxy-hemoglobin in bloodstains. *PLoS ONE* 6(7):e21845, 2011."
+    ],
+    "Edelman": [
+      "10.1016/j.forsciint.2012.08.003",
+      "Edelman G, van Leeuwen TG, Aalders MCG. Hyperspectral imaging for the age estimation of blood stains at the crime scene. *Forensic Science International* 223(1–3):72–77, 2012."
+    ]
+  },
+  "paper_sections": {
+    "acquisition": "2.2",
+    "calibration": "2.3",
+    "spectra": "2.5"
   }
 }
