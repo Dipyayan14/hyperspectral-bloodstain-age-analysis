@@ -36,4 +36,8 @@ h3 {font-size:18px!important;letter-spacing:-.35px!important;padding:0 0 9px!imp
 .grid tr:hover{background:#f6f3f1}
 .st-key-limits p{line-height:1.6;font-size:16px;color:#424953}
 .st-key-limits strong {color:#791f41}
+.st-key-headline{padding:24px 30px;background:#f2e9ec;border-left:4px solid #922546;border-radius:5px;margin:8px 0 16px}
+.st-key-headline p{font-size:21px;line-height:1.6;color:#432332}
+.st-key-headline strong{color:#831f43}
+.brand:before{min-width:24px}
 @media(max-width:760px){.stMainBlockContainer{padding:4rem 1rem 2rem}.brand small{display:none}.st-key-nav [role=radiogroup]{gap:6px 16px}.stat{justify-content:flex-start}.brand{font-size:18px}.grid td,.grid th{padding:6px 9px}}

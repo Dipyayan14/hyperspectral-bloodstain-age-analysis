@@ -1,0 +1,242 @@
+{
+  "config": {
+    "seed": 42,
+    "app_assets": {
+      "rgb_nm": [
+        640,
+        550,
+        460
+      ],
+      "percentiles": [
+        2,
+        98
+      ],
+      "gamma": 1.6,
+      "max_side": 560
+    },
+    "stage4": {
+      "seed": 42,
+      "replicates": 500,
+      "test": "one-sided pooled image balanced accuracy, training-image permutations within each LOSO fold, plus-one correction",
+      "rng": "default_rng([seed, zero-based replicate, alphabetical zero-based fold])",
+      "features": "raw",
+      "budget": "fixed",
+      "vote": "fraction of pixels classified fresh, not tree probabilities"
+    },
+    "stage3": {
+      "seed": 42,
+      "train_per_image": 256,
+      "edge_minimum": 128,
+      "sensitivity_features": [
+        "raw"
+      ],
+      "ranking": "LOIO image-level raw, MAE ascending or balanced accuracy descending, ties PLS/RBF/RF",
+      "bootstrap_reps": 2000,
+      "shuffle_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "pls_components": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "inner_cv": "GroupKFold by image, up to 4 folds, pooled image MAE or balanced accuracy",
+      "rbf": {
+        "kernel": "rbf",
+        "C": 1.0,
+        "gamma": "scale",
+        "cache_size": 128
+      },
+      "forest": {
+        "n_estimators": 32,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5,
+        "max_depth": 12
+      },
+      "leaky": "fixed training sample vs all remaining pixels",
+      "tasks": [
+        "A log hours",
+        "B four age bins",
+        "C fresh vs aged",
+        "scene dominance RF raw only"
+      ],
+      "primary": "image median in hours, lower median ordered class, majority scene",
+      "tie_break": "lowest label or fewer PLS components",
+      "ci": "95% percentile bootstrap of held-out predictions, plain images for A, stratified images for classification, plus whole scenes",
+      "threads": 3
+    },
+    "blood_class": 1,
+    "uncertain_class": 8,
+    "markers_nm": [
+      542,
+      576
+    ],
+    "normalization": "per_pixel_median",
+    "stage2": {
+      "cap_per_image": 2000,
+      "replace": false,
+      "grid_tolerance_nm": 1e-06,
+      "continua_nm": [
+        [
+          520,
+          542,
+          560
+        ],
+        [
+          560,
+          578,
+          600
+        ]
+      ],
+      "red_edge_nm": [
+        580,
+        700
+      ],
+      "plot_reference_nm": 800,
+      "default_features": "median_normalized_bands",
+      "uncertainty_unit": "image_or_image_group"
+    },
+    "soc710": {
+      "bands": 128,
+      "drop_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        48,
+        49,
+        50,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "exclude_row": 445
+    },
+    "cross_instrument": {
+      "code": "F(2k)",
+      "bands": 116,
+      "drop_indices": [],
+      "plot_separately": true,
+      "include_in_training": false,
+      "include_in_main_validation": false,
+      "alignment": "stage2_select_matching_wavelengths_before_normalization"
+    }
+  },
+  "git_commit": "0c60b264548ff62f4883f74f556e2b6555b2cf37",
+  "dataset_sha256": {
+    "data/ages.csv": "719ca2c8960776c1e9941df76fd9c817fa0c20c4b7f04e0f07b6171cd0fb57d2",
+    "data/raw/extracted/HyperBlood/data/F_1.hdr": "aacd65fc84ee3bae85e5e52f8a14d45021a377cd068d383cc0675f2bbf8de3bf",
+    "data/raw/extracted/HyperBlood/data/F_1.float": "cad52234fa2b7de9936196b7efc4db15dc342571ac975e3585452a26cb22100f",
+    "data/raw/extracted/HyperBlood/anno/F_1.npz": "9f6062e13dda2ee155b40f55ba6da19dda03cf7b2c9a597a911ed70f5dd43c7f",
+    "data/raw/extracted/HyperBlood/data/F_1s.hdr": "aacd65fc84ee3bae85e5e52f8a14d45021a377cd068d383cc0675f2bbf8de3bf",
+    "data/raw/extracted/HyperBlood/data/F_1s.float": "d7b24ee60315fa022d58ca223cd6dd9015e6d0e8b9f26fb6e67774806b3ad327",
+    "data/raw/extracted/HyperBlood/anno/F_1s.npz": "6d96c4e051c21f5925f70a6a67ba3367c0a1fc478c14c95e19dd122eff89b5b4",
+    "data/raw/extracted/HyperBlood/data/F_1a.hdr": "eec1a00a9668ed3c44a1bbb8d1fdf9528826f5ca143062aee066b60d49553da6",
+    "data/raw/extracted/HyperBlood/data/F_1a.float": "56a94e713d3614f0fe2388cb102dfe24e6e5bdc82896df290185dcc44cd63acc",
+    "data/raw/extracted/HyperBlood/anno/F_1a.npz": "66b570c78756dad5d6fb6d10588db9089d81f3a42ed4edcd5ab8067c3a21177b",
+    "data/raw/extracted/HyperBlood/data/F_2.hdr": "100442150cef1fd236cbdc00f4e458c99d2364ab14d5db213ddcfe47e658bc63",
+    "data/raw/extracted/HyperBlood/data/F_2.float": "8bbc7abc15891d66aacd507bee2a1ec0c5f9d8cf5c41fcb6bea3675421e4ed6e",
+    "data/raw/extracted/HyperBlood/anno/F_2.npz": "a84653ad989967c9f86d7154fcefa668d50651f58760a20d3f0abebbb3f869de",
+    "data/raw/extracted/HyperBlood/data/F_2k.hdr": "37dfebc64b6c5d31e947c4b5532b1884297ee250129117b03eb280f13a3dcfe4",
+    "data/raw/extracted/HyperBlood/data/F_2k.float": "5f1fee7bf3822eb54e429a4add15018229657d37e98587315c710adf1f0a2096",
+    "data/raw/extracted/HyperBlood/anno/F_2k.npz": "ab0a5c6a957826a205bd1bab30cb44cc4a5c9b11ad053ce9ad62730f7d92f804",
+    "data/raw/extracted/HyperBlood/data/F_7.hdr": "100442150cef1fd236cbdc00f4e458c99d2364ab14d5db213ddcfe47e658bc63",
+    "data/raw/extracted/HyperBlood/data/F_7.float": "4b8c3d0ce20f4e9bd8aadca030fc222d264d4adaf7294a4e835d1b27ec205d2e",
+    "data/raw/extracted/HyperBlood/anno/F_7.npz": "b25b33c476edccb8ab70f16655c4b7b8027962a502a6b027e90a9dddb018aec1",
+    "data/raw/extracted/HyperBlood/data/F_21.hdr": "100442150cef1fd236cbdc00f4e458c99d2364ab14d5db213ddcfe47e658bc63",
+    "data/raw/extracted/HyperBlood/data/F_21.float": "3ed92e12d61171e08cbf18665eaaf9fd41131c40173845e9b1579a00ed76e5d1",
+    "data/raw/extracted/HyperBlood/anno/F_21.npz": "1e1c0a15a0150f0cd5cd3e805a440ccdf0423dfe216fc829798010a9a1b88c2f",
+    "data/raw/extracted/HyperBlood/data/D_1.hdr": "aacd65fc84ee3bae85e5e52f8a14d45021a377cd068d383cc0675f2bbf8de3bf",
+    "data/raw/extracted/HyperBlood/data/D_1.float": "113cacdb2c57a76bffc8a636aade36a67dc9ad891a9ea93fdc94063fe7e4c87c",
+    "data/raw/extracted/HyperBlood/anno/D_1.npz": "3245407e990931c4a61ecdc7e24f6205dd7cf006f28e0996afc683688aada08c",
+    "data/raw/extracted/HyperBlood/data/A_1.hdr": "aacd65fc84ee3bae85e5e52f8a14d45021a377cd068d383cc0675f2bbf8de3bf",
+    "data/raw/extracted/HyperBlood/data/A_1.float": "c858ad119db8f9224b1adcb828a931c513986e4d2de2cc2a057517059f857b88",
+    "data/raw/extracted/HyperBlood/anno/A_1.npz": "a2d542d37517c9dba6ed7df5fc17b349d1b606f8bf47d00e3478a36bb441d9fe",
+    "data/raw/extracted/HyperBlood/data/B_1.hdr": "92d1c1f24c6d516cc4448f6d86e494fb9ba69f38186720bf45dec702b1e97526",
+    "data/raw/extracted/HyperBlood/data/B_1.float": "f95635b9a9800315e0df68b05820e3edc54195aa9e561cae1fa0ad14fdc76eaa",
+    "data/raw/extracted/HyperBlood/anno/B_1.npz": "6eeef9d3a26546b61760513bb857a794e26aacee4dc460b9735e4173cbc59252",
+    "data/raw/extracted/HyperBlood/data/C_1.hdr": "92d1c1f24c6d516cc4448f6d86e494fb9ba69f38186720bf45dec702b1e97526",
+    "data/raw/extracted/HyperBlood/data/C_1.float": "956844f4b838e1907019693377e610cb3cc9d8e6bbc34dd6fed7e1500acb4e6b",
+    "data/raw/extracted/HyperBlood/anno/C_1.npz": "48607eb5ed6441f97c645dc0042131c12e22c0f35f2e31b6002cd26d0388039a",
+    "data/raw/extracted/HyperBlood/data/E_1.hdr": "aacd65fc84ee3bae85e5e52f8a14d45021a377cd068d383cc0675f2bbf8de3bf",
+    "data/raw/extracted/HyperBlood/data/E_1.float": "5a283b1c46cd1af637c2fe5074a8a10c8a7d7690e115c2145f01682907b4cd29",
+    "data/raw/extracted/HyperBlood/anno/E_1.npz": "1cae663a185afed8004b2d4f4a604d9aa297afe49330c915e84820c6f9c178a9",
+    "data/raw/extracted/HyperBlood/data/E_7.hdr": "100442150cef1fd236cbdc00f4e458c99d2364ab14d5db213ddcfe47e658bc63",
+    "data/raw/extracted/HyperBlood/data/E_7.float": "56e8f0efc1e92479ef75ae3a6068388c46217a05190fb8beb72896c74d5f22a3",
+    "data/raw/extracted/HyperBlood/anno/E_7.npz": "e9ea6f0904e29d42a60bc4d3790994ac1bf9c248fc772e1bbec2986cc31ec00a",
+    "data/raw/extracted/HyperBlood/data/E_21.hdr": "100442150cef1fd236cbdc00f4e458c99d2364ab14d5db213ddcfe47e658bc63",
+    "data/raw/extracted/HyperBlood/data/E_21.float": "8a4e8d705f65bba8a61adefe5a9d3b277636a2f23988321c098de745ae586687",
+    "data/raw/extracted/HyperBlood/anno/E_21.npz": "5c80fc0f9235db3f99cf05c51c23ff49f7c9cec43777b79f66bc511ee72f857a"
+  },
+  "asset_hashes": {
+    "A_1_mask.png": "76f304c6cc106a5f336f3ed0189e7cfeb509402ff56468770fe1b362550a5a68",
+    "A_1_overlay.png": "7edbc8529f4f25683b30b8d2c83bf1b52af3f835d192449d43adf3d9ca955f44",
+    "A_1_rgb.png": "06ba4607cd53e6d38d49ed2dfd3601b5dac3d291875dd47fce7b832aa8bf0d9a",
+    "B_1_mask.png": "69132eaf8d72adf1cc18488503d896a42490197268c3cae85be51e242b109193",
+    "B_1_overlay.png": "33267a16f492ab20b2cfbd7990a35b09857a34177676af20221f70b8725413fd",
+    "B_1_rgb.png": "e1562577c43922cf7d4e403ce2d26d07fa3d359ca6b61d6e10f0935b774f276b",
+    "C_1_mask.png": "7938b2cd13f49bf37be748017cb21eb282e89b39345bfe7fe435425102f3d5ad",
+    "C_1_overlay.png": "3c38048f815b9dad90f53d5c28019f4117176c7969c4c177edade5ed6689e61f",
+    "C_1_rgb.png": "294def02cc43cefae2c5b0406769a5c2b1e7d77bb78151a383f27b4dd5763e4b",
+    "D_1_mask.png": "b30bd33b271aaecb8e99746b13205dffe0dd5c93fbafbbe48411cea1e39b4d04",
+    "D_1_overlay.png": "6bfd1dbc6fa1278a2fc4f21557f26ee8ca56a7b1400b49a5b5a4c2cc5180e3ed",
+    "D_1_rgb.png": "27b14eb98b4f88b3f5e8425049bfb0c132496e854b3efa8ba2550786121375ad",
+    "E_1_mask.png": "65724bac6b8391c0158dc4565d451e0333ccf466c4752bc1f1e8475e531179aa",
+    "E_1_overlay.png": "06950781283a79baaa8401a2ae32f5aafd18e8a3bf80d9bc39555ecd6c9cda7f",
+    "E_1_rgb.png": "0b8aa96c7d794e9c4cbdb21f0957ad91a11df274b05f4e4854b1e9d3a437b8a7",
+    "E_21_mask.png": "8d136a1436880ba307fb446e34ee71060ec93a8ad0ccba90988031168ee7f65a",
+    "E_21_overlay.png": "47546c42153952113371e6f474070a303b9931d781266d55f7031af43bde4489",
+    "E_21_rgb.png": "52bdec6b458b3f80e04cfb531e75a46057db93be1880a21043d8cfea470ce59d",
+    "E_7_mask.png": "01ab0c31d84b3e6d8bc774f17c8439b8ab8c7cc48c4d5608b00b9a7d22b532ea",
+    "E_7_overlay.png": "c65f1451c43fc941e000e308790e7a35ef9798b2c9b0eb01e80d90c335860ee2",
+    "E_7_rgb.png": "52f833db376f2a4f9434ded1e0d316b197a8d26bb8e81bfd0034145d299cf171",
+    "F_1a_mask.png": "6008f69edc7746a6b5034d7ae48f0e6ca981a24a886e981919c330a657fab91a",
+    "F_1a_overlay.png": "810f7f7c5e4667887c0ef7fcb573a4102d7fe71f2d9c29c0879aa50fd170672a",
+    "F_1a_rgb.png": "3e13ac11fdb4862394d2b3a01bd93b2bea9be89f8e19a14198bce50e590ced50",
+    "F_1s_mask.png": "08bec876f080e917fbd37c5def21bd4f22453918db2ed26448f42fbd7a56398e",
+    "F_1s_overlay.png": "5848a3966ae23081d34f23094330c0c502f6a05ff81b36c2c38b600f8a24eb57",
+    "F_1s_rgb.png": "20a6a63ae9d9d6b04943242cac750c9194e9f9498927213823b78a5c13acb784",
+    "F_1_mask.png": "942a859b8f09261c78e677938e42f1639259abc72b2f148197a833d509b27bf2",
+    "F_1_overlay.png": "33cb7cb17208b8139f27639daac8056a5d3f373cb0cbed052bea2f099676567d",
+    "F_1_rgb.png": "997fdf1e4a9d4dbf47a2157c5591889c5c241de6da41bb41dfd4760cc4357f2e",
+    "F_21_mask.png": "168d89622e58b521f073d22e6eaff1f9d27b0a6c2db779e1b527823875548669",
+    "F_21_overlay.png": "7e32a4ceac32713bf7a12fedc0a31afea89dc407bb630bff3eeefb04b6433ad2",
+    "F_21_rgb.png": "1ad60275779b1860091ae3e19f65ff1c55bc95b31017ebe713870d86caa60acb",
+    "F_2k_mask.png": "9cc2fd62444a1919e4129c52696085ff1a560e1f02b9700ceef87bfe89bc5b82",
+    "F_2k_overlay.png": "9f9cb3f61e6d7972dca9816967fa4c440f3f3480f578ae2132308696c9287beb",
+    "F_2k_rgb.png": "5c4d2d86702b2fd124ce898a12dd281a7b49d3fcb7c4b1b0af4a8c07da87c9c9",
+    "F_2_mask.png": "138f1e9f63dd0b1b4748e2717016782d7f3ad746728b0cc5355daa6070dfc195",
+    "F_2_overlay.png": "e8eb2ae628e282af456e32659ded1fd988b8a20bb627010ebe35a303c61b6309",
+    "F_2_rgb.png": "58d21c228d9fcaf6ccd9fad70582a00c2c4fe7c9d99f81528fa66bceb367c6f8",
+    "F_7_mask.png": "ba66fd289b6a9112fb7a953552c6bdcbc29a53c3c95958be3cdc3b26453f8b9b",
+    "F_7_overlay.png": "c4e1a0cd588e088873846c811f84323dd509d02754a46bb30e7a3e66b3fea3ef",
+    "F_7_rgb.png": "32373c3506fe42bfc3868312cdb1e76e35f5541238c114117840282e3dad8747",
+    "spectra.json": "339ba11abc609d8240df5fd95c87f7ba490d51288d123dc86704d96b12ee6ae1"
+  },
+  "check_sha256": "1f39e004a609a5d45bd274c0955ff6ccfdc0ba5eec53b29183eb690c3ffb991f"
+}

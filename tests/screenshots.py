@@ -1,4 +1,4 @@
-"""Optional local browser integration test for the five saved page captures."""
+"""Local browser integration test for the saved page captures."""
 import socket
 import hashlib
 import json
@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 from smoke_app import FILES, ROOT, isolate
 
 OUT=ROOT/"results/app_screenshots"
-PAGES=[("Spectra","Blood spectra","spectra",930),
+PAGES=[("Overview","Overview","overview",900),("Spectra","Blood spectra","spectra",930),
        ("Held-out predictions","Held-out predictions","predictions",1100),
        ("Validation","Validation","validation",1420),
        ("Camera","Camera comparison","camera",1180),
@@ -47,7 +47,7 @@ def capture():
                 page.goto(url)
                 for nav,title,stem,height in PAGES:
                     page.set_viewport_size({"width":1440,"height":height})
-                    if stem!="spectra":
+                    if stem!="overview":
                         page.get_by_text(nav,exact=True).first.click()
                     page.get_by_role("heading",name=title,exact=True).wait_for(timeout=60000)
                     if stem=="spectra":

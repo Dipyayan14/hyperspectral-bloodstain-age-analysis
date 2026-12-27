@@ -3,3 +3,6 @@
 __pycache__/
 .venv-cache/
 .ipynb_checkpoints/
+/submission.zip
+/submission.zip.sha256
+/.release-check-*/

@@ -30,6 +30,11 @@ def smoke():
             assert any("Research prototype. Not forensic evidence." in e.proto.body for e in at.get("html"))
             assert not at.get("file_uploader")
         check()
+        abstract=(base/"REPORT.md").read_text(encoding="utf-8").split("## Abstract\n")[1].split("<!-- sources -->")[0].strip()
+        assert at.radio[0].value=="Overview"
+        assert all(s in [e.value for e in at.markdown] for s in abstract.split("\n\n"))
+        at.radio[0].set_value("Spectra").run()
+        check()
         data=json.loads((base/"results/app_assets/spectra.json").read_text())
         for code in data:
             at.selectbox[0].set_value(code).run()
@@ -39,7 +44,7 @@ def smoke():
         at.toggle[1].set_value(True).run()
         at.toggle[0].set_value(False).run()
         check()
-        for page in at.radio[0].options[1:]:
+        for page in at.radio[0].options[2:]:
             at.radio[0].set_value(page).run()
             check()
             print(page,flush=True)
@@ -57,9 +62,9 @@ def smoke():
             elif page=="Validation":
                 assert len(at.get("imgs"))==3
             elif page=="Limitations":
-                text=(base/"REPORT.md").read_text(encoding="utf-8").split("## Limitations\n")[1].split("\n## ")[0].strip()
+                text=(base/"REPORT.md").read_text(encoding="utf-8").split("## Limitations\n")[1].split("\n## ")[0].split("<!-- sources -->")[0].strip()
                 assert text==at.markdown[-1].value
-        print("PASS: five pages, all previews and protocols, no raw files")
+        print("PASS: six pages, all previews and protocols, no raw files")
 
 
 if __name__=="__main__":

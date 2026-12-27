@@ -9,13 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 ASSETS = RESULTS / "app_assets"
 STAGE4 = RESULTS / "stage4"
-PAGES = ["Spectra","Held-out predictions","Validation","Camera","Limitations"]
+PAGES = ["Overview","Spectra","Held-out predictions","Validation","Camera","Limitations"]
+TITLE = "Hyperspectral Bloodstain Age Analysis: A Leave-Scene-Out Validation Study"
 WARNING = "Research prototype. Not forensic evidence."
-st.set_page_config(page_title="HSI Bloodstain Age Estimator",layout="wide")
+st.set_page_config(page_title=TITLE,layout="wide")
 st.html(Path(__file__).with_name("style.css"))
 st.html(f'<div id="notice" role="note">{WARNING}</div>')
-st.html("""<div class="brand">
-HSI Bloodstain Age Estimator <small>HYPERBLOOD &nbsp; / &nbsp; DATA EXPLORER</small></div>""")
+st.html(f'<div class="brand">{TITLE}<small>HYPERBLOOD</small></div>')
 page=st.radio("Page",PAGES,horizontal=True,label_visibility="collapsed",key="nav")
 
 
@@ -76,7 +76,26 @@ if page in ("Spectra","Camera"):
     spectra=json.loads((ASSETS/"spectra.json").read_text())
 
 
-if page=="Spectra":
+def report_section(heading):
+    report=(ROOT/"REPORT.md").read_text(encoding="utf-8")
+    return report.split("## "+heading+"\n",1)[1].split("\n## ",1)[0].split("<!-- sources -->")[0].strip()
+
+
+if page=="Overview":
+    intro("Overview","Leave-one-scene-out validation (LOSO) tests performance on a scene excluded from training.")
+    abstract=report_section("Abstract").split("\n\n")
+    with st.container(key="headline"):
+        st.markdown(abstract[0])
+    left,right=st.columns(2,gap="large")
+    with left:
+        st.subheader("Where prediction failed",anchor=False)
+        st.markdown(abstract[1])
+    with right:
+        st.subheader("Limits on interpretation",anchor=False)
+        st.markdown(abstract[2])
+    st.divider()
+    st.caption("Explore the spectra and held-out votes above. Validation shows the recorded experiments. Camera isolates the instrument comparison.")
+elif page=="Spectra":
     intro("Blood spectra","Compare annotated blood across images. Shading shows one standard deviation across pixels.")
     left,right=st.columns([.38,.62],gap="large")
     with left:
@@ -112,18 +131,18 @@ elif page=="Held-out predictions":
         <td class="bar"><div class="track"><div class="fill" style="width:{100*v}%"></div></div></td>
         <td>{v:.2%}</td><td>{r[prefix+'prediction'].title()}</td><td>{flag}</td></tr>""")
     table(["Image","True class","Fresh votes &nbsp; · &nbsp; 50% line","Fraction","Prediction","Result"],body)
+    st.caption("Aged images are correct when the bar is below the line; fresh images when it is above.")
     st.caption("LOSO holds out a scene. LOIO holds out an image. The training budget is 256 or all eligible pixels per training image. Vote fractions measure agreement among pixels.")
 
 elif page=="Validation":
     intro("Validation","Grouped evaluation holds out whole images or scenes. The leaky pixel split is invalid for generalization.")
     st.image(str(STAGE4/"protocols.png"),width="stretch")
-    a,b=st.columns(2,gap="large")
-    with a:
-        st.image(str(STAGE4/"permutation.png"),width="stretch")
-        st.caption("Labels were permuted across whole training images within each scene fold. The observed score uses the fixed training draw.")
-    with b:
-        st.image(str(STAGE4/"age_scatter.png"),width="stretch")
-        st.caption("Retrospective validation on log axes. The dashed line indicates exact agreement.")
+    st.image(str(STAGE4/"permutation.png"),width="stretch")
+    st.caption("Labels were permuted across whole training images within each scene fold. Indicative only: the 13 images come from 3 blood samples, E and F share stains, and the test is post hoc.")
+    st.image(str(STAGE4/"age_scatter.png"),width="stretch")
+    st.markdown("**RandomForest summary for the older age groups**")
+    st.write("Regression did not achieve usable age estimation: aged images are predicted roughly 2-6x too young, and early-image error is no better than the median baseline. Log axes make errors look smaller than they are.")
+    st.caption("The range summarizes the 7- and 21-day group medians. The 2-day image was closer. Individual errors vary, and PLS also overestimated some ages.")
 
 elif page=="Camera":
     intro("Camera comparison","Both F(2) and F(2k) (separate camera) are aged. The separate camera was excluded from every fit.")
@@ -145,11 +164,11 @@ elif page=="Camera":
         body.append(f"""<tr><td>{train}</td><td>{budget}</td><td>{label(r['image'])}</td>
         <td>{r['fresh_votes']} / {r['pixels']}</td><td>{float(r['fresh_fraction']):.2%}</td>
         <td>{r['prediction'].title()}</td></tr>""")
-    table(["Training set","Pixels / image","Test image","Fresh votes","Fresh fraction","Prediction"],body)
+    table(["Training set","Training pixels / image","Test image","Fresh votes","Fresh fraction","Prediction"],body)
+    st.markdown(report_section("Camera shift"))
 
 else:
     intro("Limitations","Scope of the evidence and known failure cases")
-    report=(ROOT/"REPORT.md").read_text(encoding="utf-8")
-    section=report.split("## Limitations\n",1)[1].split("\n## ",1)[0].strip()
+    section=report_section("Limitations")
     with st.container(key="limits"):
         st.markdown(section)

@@ -1,4 +1,4 @@
-"""Windows task runner for HSI Bloodstain Age Estimator."""
+"""Hyperspectral Bloodstain Age Analysis: A Leave-Scene-Out Validation Study"""
 import argparse
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ import subprocess
 def main():
     os.chdir(Path(__file__).resolve().parent)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4", "assets"])
+    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4", "assets", "stage6"])
     args = parser.parse_args()
     if args.stage == "setup":
         subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/setup.ps1"], check=True)
@@ -21,7 +21,9 @@ def main():
             for name in ("MPLCONFIGDIR", "JUPYTER_RUNTIME_DIR", "IPYTHONDIR", "JUPYTER_CONFIG_DIR"):
                 os.environ[name] = str(Path(cache).resolve())
             os.environ["MPLBACKEND"] = "Agg"
-            if args.stage == "assets":
+            if args.stage == "stage6":
+                from src.report import run
+            elif args.stage == "assets":
                 from src.assets import run
             elif args.stage == "stage1":
                 from src.stage1 import run

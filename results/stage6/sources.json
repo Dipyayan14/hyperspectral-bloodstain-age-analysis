@@ -1,0 +1,33 @@
+{
+  "title": "A Dataset for Evaluating Blood Detection in Hyperspectral Images",
+  "authors": [
+    "Michał Romaszewski",
+    "Przemysław Głomb",
+    "Arkadiusz Sochan",
+    "Michał Cholewa"
+  ],
+  "doi": "10.5281/zenodo.3984905",
+  "license": "cc-by-4.0",
+  "license_label": "Creative Commons Attribution 4.0 International",
+  "url": "https://zenodo.org/records/3984905",
+  "archive_bytes": 2289166366,
+  "archive_md5": "md5:fb0eb022d05c90b0781550d9759a8f49",
+  "record_sha256": "d460c918e56a907c0f27c6db5df94a352a8accbb1bbe7ef09a73396c043e3d3d",
+  "preprint": "arXiv:2008.10254",
+  "paper_url": "https://arxiv.org/abs/2008.10254",
+  "source_note": "Verified against the paper, acquisition description and Table 1, final column. Main room applies to SOC710, with a separate camera exception.",
+  "samples": 3,
+  "temperature_C": 15,
+  "age_table": 1,
+  "brief_credit": "MR.ACKER handbook (project brief, credited as supplied by the student)",
+  "design": {
+    "early_ceiling_h": 6,
+    "aged_floor_h": 48,
+    "confidence": 95,
+    "ends_nm": [
+      450,
+      900
+    ],
+    "hash": "SHA-256"
+  }
+}
