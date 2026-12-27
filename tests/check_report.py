@@ -29,7 +29,13 @@ def check_seeds():
     for folder,files in [(ROOT/"results/stage2",info["inputs"]),
                          (ROOT,info["additional_inputs"]),(base,info["outputs"])]:
         for name,sha in files.items():
-            assert hashlib.sha256((folder/name).read_bytes()).hexdigest()==sha,name
+            path=folder/name
+            raw=path.read_bytes()
+            # Stage 2–4 recorded Windows bytes. Git enforces LF for checked-out JSON.
+            if path.name=="manifest.json" and hashlib.sha256(raw).hexdigest()!=sha:
+                lf=raw.replace(b"\r\n",b"\n")
+                raw=lf if raw!=lf else lf.replace(b"\n",b"\r\n")
+            assert hashlib.sha256(raw).hexdigest()==sha,path
     ref={r["image"]:r for r in report.rows("stage4/votes")
          if r["protocol"]=="LOSO" and r["budget"]=="fixed"}
     assert len(ref)==13
