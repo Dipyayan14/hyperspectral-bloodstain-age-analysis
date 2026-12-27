@@ -37,9 +37,9 @@ def table(header,body):
     return "\n".join([line(header),line(["---"]*len(header))]+[line(r) for r in body])
 
 
-def camera_share(low,high):
+def camera_share(low,high,pairs):
     centers={}
-    for filename,code in [("features","F(2)"),("f2k","F(2k)")]:
+    for filename,codes in [("features",("F(2)","F(7)","F(21)")),("f2k",("F(2k)",))]:
         path="results/stage2/"+filename+".csv"
         records=csv.reader(source(path).splitlines())
         header=next(records)
@@ -48,11 +48,27 @@ def camera_share(low,high):
         if centers:
             assert waves==nm
         nm=waves
-        centers[code]=np.asarray([[row[i] for i in keep] for row in records if row[0]==code],float).mean(axis=0)
+        samples={code:[] for code in codes}
+        for row in records:
+            if row[0] in samples:
+                samples[row[0]].append([row[i] for i in keep])
+        for code,values in samples.items():
+            centers[code]=np.asarray(values,float).mean(axis=0)
     sq=(centers["F(2k)"]-centers["F(2)"])**2
     w=np.array(nm)
     masks=[w<low,w>high,(w<low)|(w>high)]
+    # Restrict the original normalized image means without rescaling either range.
+    inside=~masks[2]
+    comparisons=[]
+    for pair in pairs:
+        first,second=pair["first"],pair["second"]
+        delta=centers[first]-centers[second]
+        full=float(np.linalg.norm(delta))
+        assert abs(full-float(pair["euclidean_113"]))<1e-10
+        comparisons.append(dict(first=first,second=second,full=full,
+                                restricted=float(np.linalg.norm(delta[inside]))))
     return dict(distance=float(np.sqrt(sq.sum())),bands=len(w),
+                window_nm=[low,high],window_bands=int(inside.sum()),comparisons=comparisons,
                 counts=[int(m.sum()) for m in masks],shares=[float(sq[m].sum()/sq.sum()) for m in masks])
 
 
@@ -96,8 +112,9 @@ def build():
     val=lambda x:f"{float(x):.2f}"
     dist=rows("stage3/distances")
     low,high=design["ends_nm"]
-    share=camera_share(low,high)
-    assert abs(share["distance"]-float(dist[0]["euclidean_113"]))<1e-10
+    share=camera_share(low,high,dist)
+    comparisons=share["comparisons"]
+    assert comparisons[0]["restricted"]<min(r["restricted"] for r in comparisons[1:])
     ends=share["shares"]
     early=design["early_ceiling_h"]
     aged=design["aged_floor_h"]
@@ -107,11 +124,14 @@ def build():
 
 Hour-level regression did not achieve usable age estimation. The forest's mean absolute error was {val(rf[-1]['mae_hours'])} hours. Four-class generalization could not be established because the only main-camera image in the {aged}-hour class had no same-class training example when held out.
 
-The {main} main images came from only {samples} blood samples. Scene effects changed decisions, and a shift between cameras was comparable to differences between ages. These observations support further study of broad age groups. They cannot establish a forensic dating method."""
+The {main} main images came from only {samples} blood samples. Scene effects changed decisions. The observed camera shift was concentrated at the spectral ends. Between {low} and {high} nm, the camera pair was closer than either age pair. These observations support further study of broad age groups. They cannot establish a forensic dating method."""
     assert len(abstract.split())<=200
-    camera=f"The {camera_code} (separate camera) to F(2) distance ({share['distance']:.3f}) is comparable to the distances between aged images of different ages ({float(dist[1]['euclidean_113']):.3f} for F(7) versus F(21) and {float(dist[2]['euclidean_113']):.3f} for F(2) versus F(7))."
-    if ends[2]>.5 and share["counts"][2]<share["bands"]/2:
-        camera+=f" The spectral ends account for {pct(ends[2])} of the squared camera-pair distance across {share['counts'][2]} of {share['bands']} bands, with {pct(ends[0])} below {low} nm and {pct(ends[1])} above {high} nm."
+    assert ends[2]>.5 and share["counts"][2]<share["bands"]/2
+    camera=table(["Image pair",f"Full ({share['bands']} bands)",f"{low}–{high} nm ({share['window_bands']} bands)"],
+                 [[r["first"]+(" (separate camera)" if r["first"]==camera_code else "")+" vs "+r["second"],
+                   f"{r['full']:.6f}",f"{r['restricted']:.6f}"] for r in comparisons])
+    camera+=f"\n\nEuclidean distances use the same sampled image means. Pixels were median-normalized on all {share['bands']} matched bands before restricting the wavelength range. No renormalization was applied."
+    camera+=f"\n\nAcross the full grid the camera-pair distance was comparable to both age-pair distances. Within {low}–{high} nm it was smaller than both. The observed camera shift was concentrated at the spectral ends. The {share['counts'][2]} excluded bands contributed {pct(ends[2])} of the squared camera-pair distance, with {pct(ends[0])} below {low} nm and {pct(ends[1])} above {high} nm."
     records={r["image"]:r for r in binary}
     vote=lambda code,key="LOSO_fixed":pct(records[code][key+"_fresh_fraction"])
     limits=f"""**Samples and setting.** The authors used {samples} blood samples. The main acquisitions took place in one room at about {meta['temperature_C']} °C. The separate camera acquisition was the exception. New donors and other environments remain untested.
@@ -136,7 +156,7 @@ The {main} main images came from only {samples} blood samples. Scene effects cha
             "Sources — "+", ".join(f"[{f}]({f})" for f in files.split())+".")
     refs="results/stage6/sources.json"
     prediction="results/stage4/binary_images.csv"
-    section("Abstract",abstract,"results/stage4/binary_groups.csv results/stage4/manifest.json results/stage4/regression.csv results/stage3/skipped.csv "+refs)
+    section("Abstract",abstract,"results/stage4/binary_groups.csv results/stage4/manifest.json results/stage4/regression.csv results/stage3/skipped.csv results/stage6/camera_bands.json "+refs)
     add("## Introduction and aim\n\nHow much age information survives a change of scene? HyperBlood was built to study blood detection. We use its annotated blood pixels to examine a different question. Can a model distinguish fresh from aged stains when every image of the test scene is withheld? We also evaluate continuous age and ordered age groups. The MR.ACKER handbook provided the project brief.")
     soc=a["config"]["soc710"]
     bands=share["bands"]

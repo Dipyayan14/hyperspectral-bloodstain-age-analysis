@@ -146,16 +146,14 @@ elif page=="Validation":
 
 elif page=="Camera":
     intro("Camera comparison","Both F(2) and F(2k) (separate camera) are aged. The separate camera was excluded from every fit.")
-    a,b=st.columns([.6,.4],gap="large")
+    a,b=st.columns([.52,.48],gap="large")
     with a:
         st.subheader("Mean blood spectra",anchor=False)
         spectra_plot(["F(2)","F(2k)"],height=310)
         st.caption("Each curve uses the wavelengths supplied in its image header. Shading shows one standard deviation across blood pixels.")
     with b:
-        st.subheader("Full-spectrum distances",anchor=False)
-        table(["Pair","Distance"],[f"""<tr><td>{label(r['first'])} ↔ {label(r['second'])}</td>
-              <td>{float(r['euclidean_113']):.4f}</td></tr>""" for r in rows(RESULTS/"stage3/distances.csv")])
-        st.caption("Euclidean distances between image means on the 113 matched bands. No additional interpolation.")
+        st.subheader("Distances by wavelength range",anchor=False)
+        st.markdown(report_section("Camera shift"))
     st.subheader("Camera tests",anchor=False)
     body=[]
     for r in rows(STAGE4/"camera.csv"):
@@ -165,7 +163,6 @@ elif page=="Camera":
         <td>{r['fresh_votes']} / {r['pixels']}</td><td>{float(r['fresh_fraction']):.2%}</td>
         <td>{r['prediction'].title()}</td></tr>""")
     table(["Training set","Training pixels / image","Test image","Fresh votes","Fresh fraction","Prediction"],body)
-    st.markdown(report_section("Camera shift"))
 
 else:
     intro("Limitations","Scope of the evidence and known failure cases")
