@@ -1,5 +1,5 @@
 {
-  "git_commit": "3b3d696ff80c8cc913add4850ddd3828f3d36e07",
+  "git_commit": "539a2a3c2b44fbbc684f2101975c6105db4ccb51",
   "config": {
     "seed": 42,
     "app_assets": {
@@ -213,8 +213,8 @@
     "results/stage3/shuffle_distribution.csv": "203a0213044bf105f4091c07226125008b33e8cb165ecd5bc84dd3a1700deb0c",
     "results/stage4/camera.csv": "62a68dfcc8ca498000762ec9803e2a60034569f1c5d0097c423a3394aeddcdb4",
     "results/stage6/mask_manifest.json": "d19e312e946bd9a4468a300e6b20bfb5557a51bc20bdb8dc2383a15e98d1af1a",
-    "results/stage6/camera_bands.json": "8a25d5a942b0705844d93aa7753aef0a67cf6be13da44d567f8aed0b51448886",
+    "results/stage6/camera_bands.json": "d6aa5719b8ed73ff10b37ca9b42596605331decc472f5186b372e644959b455b",
     "config.json": "f6aeca3dcb2021f0797f97d271474dfa75a8bbf3c43c08ad5b807464c22cf679"
   },
-  "report_sha256_lf": "d3dc35f979e8db127b8b6b44a7a445ace3bb27a6fcce5de97988fed819dec8d5"
+  "report_sha256_lf": "17d0fa0f54484a673caf3cb40107710190e91bb50358d412f29fba4280ec124a"
 }

@@ -1,6 +1,31 @@
 {
   "distance": 0.4111642296720994,
   "bands": 113,
+  "window_nm": [
+    450,
+    900
+  ],
+  "window_bands": 83,
+  "comparisons": [
+    {
+      "first": "F(2k)",
+      "second": "F(2)",
+      "full": 0.4111642296720994,
+      "restricted": 0.20882534112389536
+    },
+    {
+      "first": "F(7)",
+      "second": "F(21)",
+      "full": 0.3840676859195627,
+      "restricted": 0.2656622184253754
+    },
+    {
+      "first": "F(2)",
+      "second": "F(7)",
+      "full": 0.41399393145259344,
+      "restricted": 0.32527922640170015
+    }
+  ],
   "counts": [
     10,
     20,

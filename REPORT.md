@@ -6,10 +6,10 @@
 
 Hour-level regression did not achieve usable age estimation. The forest's mean absolute error was 83.05 hours. Four-class generalization could not be established because the only main-camera image in the 48-hour class had no same-class training example when held out.
 
-The 13 main images came from only 3 blood samples. Scene effects changed decisions, and a shift between cameras was comparable to differences between ages. These observations support further study of broad age groups. They cannot establish a forensic dating method.
+The 13 main images came from only 3 blood samples. Scene effects changed decisions. The observed camera shift was concentrated at the spectral ends. Between 450 and 900 nm, the camera pair was closer than either age pair. These observations support further study of broad age groups. They cannot establish a forensic dating method.
 
 <!-- sources -->
-Sources — [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage3/skipped.csv](results/stage3/skipped.csv), [results/stage6/sources.json](results/stage6/sources.json).
+Sources — [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv), [results/stage4/manifest.json](results/stage4/manifest.json), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage3/skipped.csv](results/stage3/skipped.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage6/sources.json](results/stage6/sources.json).
 
 ## Introduction and aim
 
@@ -171,7 +171,15 @@ Sources — [results/stage4/camera.csv](results/stage4/camera.csv), [results/sta
 
 ### Camera shift
 
-The F(2k) (separate camera) to F(2) distance (0.411) is comparable to the distances between aged images of different ages (0.384 for F(7) versus F(21) and 0.414 for F(2) versus F(7)). The spectral ends account for 74.20% of the squared camera-pair distance across 30 of 113 bands, with 53.74% below 450 nm and 20.47% above 900 nm.
+| Image pair | Full (113 bands) | 450–900 nm (83 bands) |
+| --- | --- | --- |
+| F(2k) (separate camera) vs F(2) | 0.411164 | 0.208825 |
+| F(7) vs F(21) | 0.384068 | 0.265662 |
+| F(2) vs F(7) | 0.413994 | 0.325279 |
+
+Euclidean distances use the same sampled image means. Pixels were median-normalized on all 113 matched bands before restricting the wavelength range. No renormalization was applied.
+
+Across the full grid the camera-pair distance was comparable to both age-pair distances. Within 450–900 nm it was smaller than both. The observed camera shift was concentrated at the spectral ends. The 30 excluded bands contributed 74.20% of the squared camera-pair distance, with 53.74% below 450 nm and 20.47% above 900 nm.
 
 <!-- sources -->
 Sources — [results/stage3/distances.csv](results/stage3/distances.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage2/features.csv](results/stage2/features.csv), [results/stage2/f2k.csv](results/stage2/f2k.csv).
