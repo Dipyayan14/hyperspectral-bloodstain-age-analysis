@@ -1,5 +1,5 @@
 {
-  "git_commit": "539a2a3c2b44fbbc684f2101975c6105db4ccb51",
+  "git_commit": "9b688bf1e3ea732d4f844c09ec9d19892f38f122",
   "config": {
     "seed": 42,
     "app_assets": {
@@ -194,7 +194,7 @@
     "data/raw/extracted/HyperBlood/anno/F_7.npz": "b25b33c476edccb8ab70f16655c4b7b8027962a502a6b027e90a9dddb018aec1"
   },
   "inputs_sha256_lf": {
-    "results/stage6/sources.json": "9d4e3f8fb84731a3236797cc6b8242b2a54a8a68723d80726f9d9dca1ef7f8e1",
+    "results/stage6/sources.json": "cbd9ab26124f65c8d53e510083b34776e4c376cc838794ec66290f5357ec9767",
     "results/stage1/spectra.json": "03a8dfbd761461552c5bf26efca1111a65625021fb0e47174caaaa1c6f83d6ea",
     "results/stage2/manifest.json": "33ab95d9a8c39a6da050392e9726872baf26c13880228157c787f285a095c6e1",
     "results/stage3/manifest.json": "77bd2ab49b218d65246f4f573eeb2c536e94527887a7fc019f6900798bd6aa3b",
@@ -216,5 +216,5 @@
     "results/stage6/camera_bands.json": "d6aa5719b8ed73ff10b37ca9b42596605331decc472f5186b372e644959b455b",
     "config.json": "f6aeca3dcb2021f0797f97d271474dfa75a8bbf3c43c08ad5b807464c22cf679"
   },
-  "report_sha256_lf": "17d0fa0f54484a673caf3cb40107710190e91bb50358d412f29fba4280ec124a"
+  "report_sha256_lf": "02bcc332c0fd2198db3ad37a9aa1d949e8c2f2ef67f777c3c8fabc34062f5645"
 }

@@ -1,5 +1,15 @@
 # Hyperspectral Bloodstain Age Analysis: A Leave-Scene-Out Validation Study
 
+**Name** [NAME]
+
+**Enrolment no.** [ENROLMENT NO]
+
+**Supervisor** [SUPERVISOR]
+
+**Department** [DEPARTMENT]
+
+**Date** [DATE]
+
 ## Abstract
 
 **Fresh versus aged.** A RandomForest trained on raw spectra classified **12/13 images correctly** under leave-one-scene-out validation (LOSO) with 256 training pixels per image. With all eligible training pixels it classified **11/13** correctly. The post hoc training-label permutation test gave **p = 0.016** for the fixed draw.
@@ -13,7 +23,7 @@ Sources — [results/stage4/binary_groups.csv](results/stage4/binary_groups.csv)
 
 ## Introduction and aim
 
-How much age information survives a change of scene? HyperBlood was built to study blood detection. We use its annotated blood pixels to examine a different question. Can a model distinguish fresh from aged stains when every image of the test scene is withheld? We also evaluate continuous age and ordered age groups. The MR.ACKER handbook provided the project brief.
+How much age information survives a change of scene? HyperBlood was built to study blood detection ([Romaszewski et al.](https://doi.org/10.1016/j.forsciint.2021.110701)). [Książek et al.](https://doi.org/10.3390/s20226666) studied blood stain classification using hyperspectral images and deep neural networks. [Bremmer et al.](https://doi.org/10.1371/journal.pone.0021845) documented biphasic oxy-hemoglobin oxidation in bloodstains, and [Edelman et al.](https://doi.org/10.1016/j.forsciint.2012.08.003) investigated hyperspectral imaging for estimating stain age at crime scenes. We use HyperBlood’s annotated blood pixels to examine a different question. Can a model distinguish fresh from aged stains when every image of the test scene is withheld? We also evaluate continuous age and ordered age groups. The MR.ACKER handbook provided the project brief.
 
 ## Data
 
@@ -36,7 +46,7 @@ HyperBlood contains 14 images. The [dataset paper](https://arxiv.org/abs/2008.10
 | E(7) | E | 168 | 1546 |
 | E(21) | E | 504 | 2138 |
 
-For SOC710 we removed zero-based row 445 from data and annotations, excluding 555 blood pixels. From 128 bands we removed indices 0, 1, 2, 3, 4, 48, 49, 50, 121, 122, 123, 124, 125, 126, 127, leaving 113. The F(2k) separate camera has 116 distributed bands and no row exclusion. Its preview retains the full supplied grid. For feature comparisons, omitting indices 43, 44, 45 aligned its grid before normalization. The maximum matching wavelength difference was 0 nm. The authors had already resampled that acquisition. We added no interpolation.
+For SOC710 we removed zero-based row 445 from data and annotations, excluding 555 blood pixels. From 128 bands we removed indices 0, 1, 2, 3, 4, 48, 49, 50, 121, 122, 123, 124, 125, 126, 127, leaving 113. These exclusions follow the dataset authors' released loader, which yields the 113 bands stated in the dataset paper. The F(2k) separate camera has 116 distributed bands and no row exclusion. Its preview retains the full supplied grid. For feature comparisons, omitting indices 43, 44, 45 aligned its grid before normalization. The maximum matching wavelength difference was 0 nm. The authors had already resampled that acquisition. We added no interpolation.
 
 All 14 source masks matched the corresponding blood counts, covering 305,434 pixels. Reconstructed downsampled masks, RGB previews and overlays matched their saved PNGs pixel for pixel. Thumbnail counts differ from full-resolution counts because of resizing.
 
@@ -83,13 +93,13 @@ The primary result is LOSO. All entries use the fixed draw and raw bands. Regres
 | Task | Family | LEAKY (invalid) | LOIO | LOSO |
 | --- | --- | --- | --- | --- |
 | Regression | PLS | 80.45 | 95.92 | 161.30 |
-| Regression | RBF | 41.34 | 72.73 | 97.65 |
+| Regression | SVR/SVC (RBF kernel) | 41.34 | 72.73 | 97.65 |
 | Regression | RF | 43.54 | 83.77 | 83.05 |
 | Four classes | PLS | 25.00% | 29.17% | 41.67% |
-| Four classes | RBF | 100.00% | 29.17% | 33.33% |
+| Four classes | SVR/SVC (RBF kernel) | 100.00% | 29.17% | 33.33% |
 | Four classes | RF | 87.50% | 33.33% | 50.00% |
 | Binary | PLS | 83.75% | 77.50% | 57.50% |
-| Binary | RBF | 100.00% | 93.75% | 60.00% |
+| Binary | SVR/SVC (RBF kernel) | 100.00% | 93.75% | 60.00% |
 | Binary | RF | 100.00% | 87.50% | 93.75% |
 
 The linked tables give all feature sets, matched controls, confusion matrices, pixel scores, and changes between grouped protocols.
@@ -117,7 +127,7 @@ Sources — [results/stage4/regression.csv](results/stage4/regression.csv), [res
 
 ### Four age classes
 
-F(2) was the sole SOC710 example at 48 h. Both grouped protocols skipped that target while retaining other eligible images. The raw forest's LOSO balanced accuracy of 50.00% covers 12 images and only three represented classes. The majority baseline scored 33.33%. Adding depths raised this forest score to 66.67%, but could not restore the untested class. The red-edge subset additionally lacked a training example for E(21).
+F(2) was the sole SOC710 example at 48 h. Both grouped protocols skipped that target while retaining other eligible images. The raw forest's LOSO balanced accuracy of 50.00% covers 12 images and only three represented classes. The majority baseline scored 33.33%. With 256 training pixels per image, RF scored 66.67% using raw bands plus depths and 33.33% using depths alone. The separate all-pixel run with raw bands also scored 66.67%. Neither run could test the missing class. The red-edge subset additionally lacked a training example for E(21).
 
 <!-- sources -->
 Sources — [results/stage3/skipped.csv](results/stage3/skipped.csv), [results/stage3/metrics.csv](results/stage3/metrics.csv), [data/ages.csv](data/ages.csv).
@@ -179,7 +189,7 @@ Sources — [results/stage4/camera.csv](results/stage4/camera.csv), [results/sta
 
 Euclidean distances use the same sampled image means. Pixels were median-normalized on all 113 matched bands before restricting the wavelength range. No renormalization was applied.
 
-Across the full grid the camera-pair distance was comparable to both age-pair distances. Within 450–900 nm it was smaller than both. The observed camera shift was concentrated at the spectral ends. The 30 excluded bands contributed 74.20% of the squared camera-pair distance, with 53.74% below 450 nm and 20.47% above 900 nm.
+Across the full grid the camera-pair distance was comparable to both age-pair distances. Within 450–900 nm it was smaller than both. Within that range the camera pair was about 64% of the F(2)-F(7) distance and 79% of the F(7)-F(21) distance, so a camera effect remains. The observed camera shift was concentrated at the spectral ends. The 30 excluded bands contributed 74.20% of the squared camera-pair distance, with 53.74% below 450 nm and 20.47% above 900 nm.
 
 <!-- sources -->
 Sources — [results/stage3/distances.csv](results/stage3/distances.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage2/features.csv](results/stage2/features.csv), [results/stage2/f2k.csv](results/stage2/f2k.csv).
@@ -188,20 +198,26 @@ Sources — [results/stage3/distances.csv](results/stage3/distances.csv), [resul
 
 The strongest signal was broad separation of fresh and aged images. The raw forest's apparent advantage shrank with the larger training budget. Scene information is also detectable. The scene classifier achieved 83.33% balanced accuracy on 9 eligible LOIO images from E and F. Binary SVC fell from 93.75% under LOIO to 60.00% under LOSO, whereas fixed-budget RF improved. Differences in training size and class support also change these scores.
 
+The dataset authors observed the largest spectral changes in the first hours and only minor changes after day 1 ([section 2.5](https://arxiv.org/abs/2008.10254)), consistent with broad fresh/aged separation and the failure to reliably distinguish 7 d from 21 d.
+
+The fixed-budget binary RF result under LOSO depended on the feature set, with balanced accuracy of 93.75% for raw bands, 73.75% for raw plus depths and 37.5% for depths alone. Raw bands were designated the default before fitting (see [STAGE3.md](STAGE3.md) and [config.json](config.json) at commit `478afba`). The main models used a single seed (42) and the forest used 32 trees, so another seed could change the decisions for E(7) and E(21), whose votes were close to the threshold.
+
 The paired camera images received the same binary label despite a substantial spectral difference. The measured end-band contribution does not identify its physical cause. The red-edge exclusions select pixels according to slope location, so comparisons on that subset remain exploratory. Neither voting margins nor the permutation result justify dating an unknown stain.
 
 <!-- sources -->
-Sources — [results/stage3/metrics.csv](results/stage3/metrics.csv), [results/stage3/sensitivity.csv](results/stage3/sensitivity.csv), [results/stage3/edge_coverage.csv](results/stage3/edge_coverage.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json).
+Sources — [results/stage3/metrics.csv](results/stage3/metrics.csv), [results/stage3/sensitivity.csv](results/stage3/sensitivity.csv), [results/stage3/edge_coverage.csv](results/stage3/edge_coverage.csv), [results/stage6/camera_bands.json](results/stage6/camera_bands.json), [results/stage3/manifest.json](results/stage3/manifest.json), [results/stage4/binary_images.csv](results/stage4/binary_images.csv), [results/stage4/regression.csv](results/stage4/regression.csv), [results/stage6/sources.json](results/stage6/sources.json).
 
 ## Limitations
 
 **Samples and setting.** The authors used 3 blood samples. The main acquisitions took place in one room at about 15 °C. The separate camera acquisition was the exception. New donors and other environments remain untested.
 
+**Acquisition setup.** The camera and lights were adjusted between acquisitions of scenes A–E, so age and acquisition setup are confounded ([dataset paper, section 2.2](https://arxiv.org/abs/2008.10254)). B(1) and C(1) had no in-scene calibration panel. The authors used a separate calibration acquisition and checked the spectra against other images ([section 2.3](https://arxiv.org/abs/2008.10254)). Whether this explains differences in those images is untested.
+
 **Approximate ages.** There are no observations between the last early image at about 5.8 h and the next at 48 h. Hour-level age estimation was not achieved. The binary task leaves the intervening period untested.
 
 **Scene dominance.** Only E and F have multiple time points. E(1) was correctly called fresh under LOSO (85.71% fresh votes) and wrongly called aged under leave-one-image-out validation (47.80%) when its aged siblings were in training. The contrast suggests scene dependence. It cannot isolate the cause.
 
-**A persistent error.** The forest called fresh D(1) aged under both grouped protocols at both training budgets. Mixing of blood and white fabric within pixels is an untested hypothesis for this failure.
+**A persistent error.** The forest called fresh D(1) aged under both grouped protocols at both training budgets. The [dataset paper](https://arxiv.org/abs/2008.10254) identifies spectral mixing with the underlying surface as a challenge and describes scene D as a splash on white cotton. Whether mixing caused this error remains an untested hypothesis.
 
 **Thin voting margins.** With the fixed draw under LOSO, 46.57% of E(7) pixels and 48.19% of E(21) pixels voted fresh. Both are aged. E(7) crossed the decision threshold with all training pixels (51.55%). Pixel agreement is not a confidence estimate.
 
@@ -242,7 +258,7 @@ python tests/check_report.py
 python tests/smoke_app.py
 ```
 
-The archive checksum is `md5:fb0eb022d05c90b0781550d9759a8f49`. The manifests record SHA-256 input hashes and configuration. The table gives the source revisions recorded at execution.
+The HyperBlood.zip dataset archive has MD5 fb0eb022d05c90b0781550d9759a8f49, as listed on its Zenodo record. The checksum of submission.zip is in submission.zip.sha256. The manifests record SHA-256 input hashes and configuration. The table gives the source revisions recorded at execution.
 
 | Manifest | Source commit |
 | --- | --- |
@@ -260,5 +276,9 @@ Sources — [results/stage6/sources.json](results/stage6/sources.json), [results
 
 - Michał Romaszewski, Przemysław Głomb, Arkadiusz Sochan, Michał Cholewa. *A Dataset for Evaluating Blood Detection in Hyperspectral Images*. [arXiv:2008.10254](https://arxiv.org/abs/2008.10254). Acquisition description and Table 1.
 - Michał Romaszewski, Przemysław Głomb, Arkadiusz Sochan, Michał Cholewa. *A Dataset for Evaluating Blood Detection in Hyperspectral Images*. HyperBlood dataset. [Zenodo DOI 10.5281/zenodo.3984905](https://doi.org/10.5281/zenodo.3984905). [Licence as recorded on Zenodo](https://zenodo.org/records/3984905).
+- Michał Romaszewski, Przemysław Głomb, Arkadiusz Sochan, Michał Cholewa. *A Dataset for Evaluating Blood Detection in Hyperspectral Images*. Forensic Science International, 2021. Volume/pages [to be completed from publisher page]. [DOI 10.1016/j.forsciint.2021.110701](https://doi.org/10.1016/j.forsciint.2021.110701).
+- Książek K, Romaszewski M, Głomb P, Grabowski B, Cholewa M. Blood stain classification with hyperspectral imaging and deep neural networks. *Sensors* 20(22):6666, 2020. [DOI 10.3390/s20226666](https://doi.org/10.3390/s20226666).
+- Bremmer RH, de Bruin DM, de Joode M, Buma WJ, van Leeuwen TG, Aalders MCG. Biphasic oxidation of oxy-hemoglobin in bloodstains. *PLoS ONE* 6(7):e21845, 2011. [DOI 10.1371/journal.pone.0021845](https://doi.org/10.1371/journal.pone.0021845).
+- Edelman G, van Leeuwen TG, Aalders MCG. Hyperspectral imaging for the age estimation of blood stains at the crime scene. *Forensic Science International* 223(1–3):72–77, 2012. [DOI 10.1016/j.forsciint.2012.08.003](https://doi.org/10.1016/j.forsciint.2012.08.003).
 
-Project brief credit — MR.ACKER handbook (project brief, credited as supplied by the student). Bibliographic details were unavailable for independent checking.
+Project brief: MR.ACKER, Forensic Machine Learning Research Handbook, Premium Edition (Project 2). An educational publication whose projects are described as prototypes, not certified forensic products.
