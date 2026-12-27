@@ -1,5 +1,14 @@
 {
   "seed": 42,
+  "stage4": {
+    "seed": 42,
+    "replicates": 500,
+    "test": "one-sided pooled image balanced accuracy, training-image permutations within each LOSO fold, plus-one correction",
+    "rng": "default_rng([seed, zero-based replicate, alphabetical zero-based fold])",
+    "features": "raw",
+    "budget": "fixed",
+    "vote": "fraction of pixels classified fresh, not tree probabilities"
+  },
   "stage3": {
     "seed": 42,
     "train_per_image": 256,

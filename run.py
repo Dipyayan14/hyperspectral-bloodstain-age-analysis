@@ -8,7 +8,7 @@ import subprocess
 def main():
     os.chdir(Path(__file__).resolve().parent)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3"])
+    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4"])
     args = parser.parse_args()
     if args.stage == "setup":
         subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/setup.ps1"], check=True)
@@ -28,7 +28,10 @@ def main():
             else:
                 for name in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
                     os.environ[name] = "1"
-                from src.models import run
+                if args.stage == "stage3":
+                    from src.models import run
+                else:
+                    from src.validate import run
             run()
             if args.stage == "stage3":
                 from src.check_stage3 import verify
