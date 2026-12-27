@@ -1,0 +1,13 @@
+protocol,budget,group,n,correct,accuracy,fresh_recall,aged_recall,balanced_accuracy,missed
+LOSO,fixed,overall,13,12,0.9230769230769231,0.875,1.0,0.9375,D(1)
+LOSO,fixed,A–D,4,3,0.75,0.75,,,D(1)
+LOSO,fixed,E+F,9,9,1.0,1.0,1.0,1.0,None
+LOSO,all,overall,13,11,0.8461538461538461,0.875,0.8,0.8375,"D(1), E(7)"
+LOSO,all,A–D,4,3,0.75,0.75,,,D(1)
+LOSO,all,E+F,9,8,0.8888888888888888,1.0,0.8,0.9,E(7)
+LOIO,fixed,overall,13,11,0.8461538461538461,0.75,1.0,0.875,"D(1), E(1)"
+LOIO,fixed,A–D,4,3,0.75,0.75,,,D(1)
+LOIO,fixed,E+F,9,8,0.8888888888888888,0.75,1.0,0.875,E(1)
+LOIO,all,overall,13,11,0.8461538461538461,0.75,1.0,0.875,"D(1), E(1)"
+LOIO,all,A–D,4,3,0.75,0.75,,,D(1)
+LOIO,all,E+F,9,8,0.8888888888888888,0.75,1.0,0.875,E(1)

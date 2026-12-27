@@ -1,0 +1,7 @@
+protocol,budget,image,truth,fresh_votes,pixels,fresh_fraction,prediction,correct
+camera_i,fixed,F(2k),aged,4,1546,0.00258732212160414,aged,1
+camera_i,all,F(2k),aged,16,1546,0.01034928848641656,aged,1
+camera_ii,fixed,F(2),aged,27,1546,0.017464424320827943,aged,1
+camera_ii,fixed,F(2k),aged,15,1546,0.009702457956015523,aged,1
+camera_ii,all,F(2),aged,36,1546,0.02328589909443726,aged,1
+camera_ii,all,F(2k),aged,198,1546,0.12807244501940493,aged,1

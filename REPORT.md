@@ -55,3 +55,13 @@ The full-spectrum F(2k)–F(2) distance was 0.411164, compared with 0.384068 for
 ### Red-edge exclusions
 
 A(1) and F(21) failed the 128-pixel threshold. Removing F(21) makes E(21) the sole remaining 21-day example, so its four-class prediction is also skipped under both grouped protocols. Masking is nonrandom because it removes gap-adjacent slope peaks. Comparisons use the same selected subset for every red-edge model and control. See [masking rates](results/stage3/edge_coverage.csv), [fold coverage](results/stage3/coverage.csv) and [skipped images](results/stage3/skipped.csv).
+
+## Stage 4 closing analyses
+
+The [full closing analysis](results/stage4/results.md) includes per-image fresh-vote fractions, errors by age, camera checks and figures. No model settings changed.
+
+The raw binary forest classified 12 of 13 images correctly under LOSO with the fixed draw and 11 of 13 with all eligible training pixels. Both LOIO runs classified 11 of 13 correctly. D(1) was consistently misclassified. E(7) changed from aged to fresh in the all-pixel LOSO repeat. A–D contained only fresh images, so their 3 of 4 correct decisions measure fresh recall alone. The corresponding LOSO counts in E and F were 9 of 9 and 8 of 9.
+
+The observed LOSO balanced accuracy of 93.75% was matched or exceeded by 7 of 500 training-label permutation replicates. The one-sided Monte Carlo p-value including the plus-one correction was 0.01597. This post hoc check is conditional on the training-label shuffle scheme. Overlapping folds, shared specimens and the small image count limit inference about new donors.
+
+The raw forest's LOSO median multiplicative error was 1.237 times. The 8 early images dominate the median. MAE reached 111.33 hours at 7 days and 407.41 hours at 21 days. A strong binary result cannot establish precise dating.
