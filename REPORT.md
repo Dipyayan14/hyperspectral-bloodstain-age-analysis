@@ -1,14 +1,14 @@
 # Hyperspectral Bloodstain Age Analysis: A Leave-Scene-Out Validation Study
 
-**Name** [NAME]
+**Name** [Dipyayan Sinha]
 
-**Enrolment no.** [ENROLMENT NO]
+**Enrolment no.** [042200300004014]
 
-**Supervisor** [SUPERVISOR]
+**Supervisor** [Dr. Sourav Dey Roy]
 
-**Department** [DEPARTMENT]
+**Department** [C.S.E (Cyber Security)]
 
-**Date** [DATE]
+**Date** [31/12/26]
 
 ## Abstract
 

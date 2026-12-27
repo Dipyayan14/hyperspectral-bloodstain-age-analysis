@@ -1,5 +1,5 @@
 {
-  "git_commit": "f52c7bdfa3d3905aab0447a0dfd46fc5cd800768",
+  "git_commit": "edb2f4a0ed59bcbab961e9a6b8d79837d08db9eb",
   "config": {
     "seed": 42,
     "app_assets": {
@@ -219,5 +219,5 @@
     "results/stage6/camera_bands.json": "d6aa5719b8ed73ff10b37ca9b42596605331decc472f5186b372e644959b455b",
     "config.json": "f6aeca3dcb2021f0797f97d271474dfa75a8bbf3c43c08ad5b807464c22cf679"
   },
-  "report_sha256_lf": "c52146fb9fc0d3ab3dac5ff0d43c4fb4a292068a8d7db6ee7a8d3026d8cbd146"
+  "report_sha256_lf": "3ec86e3f54d4cce275e568793cc2c4c45c92887027114532b9fa5f149ec6d132"
 }
