@@ -43,7 +43,7 @@ foreach ($row in $ages) {
         elseif ($id -eq $Config.uncertain_class) { $uncertain++ }
     }
     $onRow = if (!$other) {
-        $start = $Config.soc710.reported_damaged_row*$width
+        $start = $Config.soc710.exclude_row*$width
         @($gt[$start..($start+$width-1)] -eq $Config.blood_class).Count
     }
     [pscustomobject]@{

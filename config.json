@@ -6,8 +6,8 @@
   "normalization": "per_pixel_median",
   "soc710": {
     "bands": 128,
-    "drop_indices": [0, 1, 2, 3, 4, 48, 49, 50, 122, 123, 124, 125, 126, 127],
-    "reported_damaged_row": 445
+    "drop_indices": [0, 1, 2, 3, 4, 48, 49, 50, 121, 122, 123, 124, 125, 126, 127],
+    "exclude_row": 445
   },
   "cross_instrument": {
     "code": "F(2k)",
