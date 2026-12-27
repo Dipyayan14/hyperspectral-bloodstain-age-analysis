@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "blood_class": 1,
+  "uncertain_class": 8,
+  "markers_nm": [542, 576],
+  "normalization": "per_pixel_median",
+  "soc710": {
+    "bands": 128,
+    "drop_indices": [0, 1, 2, 3, 4, 48, 49, 50, 122, 123, 124, 125, 126, 127],
+    "reported_damaged_row": 445
+  },
+  "cross_instrument": {
+    "code": "F(2k)",
+    "bands": 116,
+    "drop_indices": [],
+    "plot_separately": true,
+    "include_in_training": false,
+    "include_in_main_validation": false,
+    "alignment": null
+  }
+}

@@ -25,16 +25,20 @@ if ($LASTEXITCODE) { throw 'A Git commit is required for provenance' }
 $dest = "$raw/extracted"
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $archive).Path, [IO.Path]::GetFullPath($dest, $PWD.Path), $true)
 $hashes = [ordered]@{}
-$inputs = Get-Item 'data/ages.csv', "$raw/record.json", $archive, 'scripts/setup.ps1'
+$inputs = Get-Item 'data/ages.csv', "$raw/record.json", $archive, 'scripts/setup.ps1', 'scripts/inspect.ps1', 'config.json'
 $inputs += Get-ChildItem $dest -File -Recurse
 foreach ($item in ($inputs | Sort-Object FullName)) {
     $name = [IO.Path]::GetRelativePath($PWD.Path, $item.FullName).Replace('\','/')
     $hashes[$name] = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
     Write-Output "$name $($item.Length)"
 }
+$config = Get-Content -Raw config.json | ConvertFrom-Json
+$inventory = & "$PSScriptRoot/inspect.ps1" -Root "$dest/HyperBlood" -Config $config
+$inventory | Format-Table
 [ordered]@{
     git_commit = $commit
     git_status = @(git status --porcelain)
-    config = @{ doi = $record.doi; source = $url; checksum = $file.checksum; seed = 42 }
+    config = @{ doi = $record.doi; source = $url; checksum = $file.checksum; project = $config }
+    inventory = $inventory
     sha256 = $hashes
 } | ConvertTo-Json -Depth 5 | Set-Content "$raw/manifest.json" -Encoding utf8NoBOM
