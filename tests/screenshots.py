@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
-from smoke_app import ROOT, isolate
+from smoke_app import FILES, ROOT, isolate
 
 OUT=ROOT/"results/app_screenshots"
 PAGES=[("Spectra","Blood spectra","spectra",930),
