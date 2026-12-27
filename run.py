@@ -8,7 +8,7 @@ import subprocess
 def main():
     os.chdir(Path(__file__).resolve().parent)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4", "assets", "stage6"])
+    parser.add_argument("stage", choices=["setup", "stage1", "stage2", "stage3", "stage4", "assets", "stage6", "seedcheck"])
     args = parser.parse_args()
     if args.stage == "setup":
         subprocess.run(["pwsh", "-NoProfile", "-File", "scripts/setup.ps1"], check=True)
@@ -32,7 +32,9 @@ def main():
             else:
                 for name in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
                     os.environ[name] = "1"
-                if args.stage == "stage3":
+                if args.stage == "seedcheck":
+                    from src.seedcheck import run
+                elif args.stage == "stage3":
                     from src.models import run
                 else:
                     from src.validate import run
@@ -46,6 +48,8 @@ def main():
                 verify()
                 render()
         folder = "app_assets" if args.stage == "assets" else args.stage
+        if args.stage == "seedcheck":
+            folder = "stage7"
         print(f"{args.stage} complete. See results/{folder}.")
 
 
