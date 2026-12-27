@@ -10,7 +10,7 @@ The [PCA diagnostic](results/stage2/pca.png) uses 20,098 class-1 pixels from the
 
 The early-age images span widely separated regions. B(1) and C(1) lie toward positive PC1, while D(1) lies toward negative PC1. The F series shifts with age, but the older images overlap, especially the 7-day and 21-day groups. Scene differences are more apparent than distinct age clusters. Scene and age are confounded, and this plot cannot establish age prediction accuracy.
 
-The diagnostic axes use all main images and are excluded from predictive preprocessing. No model or uncertainty interval has been fitted.
+The diagnostic axes use all main images and are excluded from predictive preprocessing.
 
 ## Camera comparison
 
@@ -24,6 +24,34 @@ The default features are the median-normalized bands. The [shape plots](results/
 
 Depth equals one minus reflectance divided by the straight-line continuum at the target wavelength. The first window contains 8 retained bands from 522.1515 to 557.8901 nm, with a target of 542.5422 nm. The second contains 9 from 557.8901 to 599.0476 nm, with a target of 578.4270 nm. Only the endpoints define each continuum.
 
-Both mean depths decrease with age within F and E. Scene differences remain large. For example, the mean depth near 578 nm for E(1) was 0.1358, below F(21) at 0.1556. As with the raw PCA, these features show within-scene trends without a common age ordering across scenes. Predictive comparison awaits grouped validation.
+Both mean depths decrease with age within F and E. Scene differences remain large. For example, the mean depth near 578 nm for E(1) was 0.1358, below F(21) at 0.1556. As with the raw PCA, these features show within-scene trends without a common age ordering across scenes.
 
 The [per-image diagnostic](results/stage2/image_checks.csv) reports the midpoint of the steepest adjacent pair on the mean spectrum between 580 and 700 nm. Slopes spanning removed bands were excluded. A(1) and F(21) peaked next to the gap, so all their red-edge features were masked. Individual gap-adjacent pixel peaks were also masked in other images. This leaves 4,018 missing red-edge entries in the main table and 8 in the separate table. The reliability flag is for quality control only. B(1) and C(1) peaked at the last evaluated interval, so the upper search boundary merits caution.
+
+## Stage 3 grouped baselines
+
+The [full results](results/stage3/results.md) include all registered tasks and feature sets, fold errors, uncertainty, controls, camera results and a separate training-budget comparison table for each task. See the [analysis plan](STAGE3.md) and [run manifest](results/stage3/manifest.json). The primary analysis holds out whole scenes. Intervals from 13 images or fewer are wide and unstable. Even the scene bootstrap cannot recover variation across independent donors or laboratories.
+
+### Age prediction on unseen scenes
+
+Raw-band RandomForest regression obtained 83.05 hours image MAE, compared with 106.34 for the training median and 109.78 for the geometric mean. Its median fold MAE was 16.29 hours. The folds differ sharply in size and age distribution. The 95% image-bootstrap MAE interval was 15.67–170.27 hours. These errors preclude precise age estimation.
+
+The four-class raw RandomForest scored 50.00% balanced accuracy on 12 images. The 2-day label has no held-out support because F(2) is the only main image of that age. The raw-plus-depth forest scored 66.67% on the same three represented classes. No grouped result validates the full four-class task.
+
+For binary classification, the raw RandomForest reached 93.75% balanced accuracy. The 95% image interval was 81.25–100%, widening to 66.67–100% when resampling entire scenes. The median shuffled-label forest achieved 37.50% across 20 seeds. This is exploratory evidence within the observed fresh and aged ranges. The dataset provides no observations in the intervening age gap.
+
+### Scene dependence
+
+The [full gap table](results/stage3/scene_gaps.csv) shows mixed effects. Holding out scenes increased raw PLS and SVR regression MAE by 65.37 and 24.92 hours respectively, while forest MAE declined by 0.72 hours. Binary SVC dropped from 93.75% to 60.00% balanced accuracy. The forest improved from 87.50% to 93.75%. Four-class results also improved under LOSO for the raw models. The direction depends on model and task.
+
+The separate scene control achieved 83.33% image balanced accuracy on the nine eligible E and F acquisitions in LOIO. The invalid pixel split reached 100% across all scenes. Spectra carry scene information. Differences in training support and fold composition prevent attributing every age-score change to scene alone.
+
+### Training budget and camera sensitivity
+
+The [ranking](results/stage3/sensitivity_selection.csv) used only raw-band LOIO image scores, before the all-pixel fits. All selected repeats finished. Regression conclusions held, with lower LOSO error for the forest than SVR at both budgets. Four-class forest LOSO improved from 50.00% to 66.67%, while LOIO fell to 29.17%, tying PLS-DA. No 2-day validation became possible. Binary forest LOSO fell from 93.75% to 83.75% and SVC fell from 60.00% to 53.75%. The forest retained its LOSO advantage but the size of the apparent benefit is sensitive to sampling.
+
+The full-spectrum F(2k)–F(2) distance was 0.411164, compared with 0.384068 for F(7)–F(21) and 0.413994 for F(2)–F(7). The leading PCA axes conceal much of the difference. With F(2) in training, the raw forest predicted 51.48 hours for F(2k). Excluding F(2) raised this to 98.35 hours, with 146.88 hours predicted for F(2) itself. Both labels are approximately 48 hours. This single camera pair is insufficient to establish instrument transfer.
+
+### Red-edge exclusions
+
+A(1) and F(21) failed the 128-pixel threshold. Removing F(21) makes E(21) the sole remaining 21-day example, so its four-class prediction is also skipped under both grouped protocols. Masking is nonrandom because it removes gap-adjacent slope peaks. Comparisons use the same selected subset for every red-edge model and control. See [masking rates](results/stage3/edge_coverage.csv), [fold coverage](results/stage3/coverage.csv) and [skipped images](results/stage3/skipped.csv).

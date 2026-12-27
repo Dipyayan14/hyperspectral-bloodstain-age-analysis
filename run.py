@@ -30,6 +30,11 @@ def main():
                     os.environ[name] = "1"
                 from src.models import run
             run()
+            if args.stage == "stage3":
+                from src.check_stage3 import verify
+                from src.stage3_report import render
+                verify()
+                render()
         print(f"{args.stage} complete. See results/{args.stage}.")
 
 
