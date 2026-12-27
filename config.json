@@ -8,6 +8,9 @@
     "cap_per_image": 2000,
     "replace": false,
     "grid_tolerance_nm": 0.000001,
+    "continua_nm": [[520,542,560],[560,578,600]],
+    "red_edge_nm": [580,700],
+    "plot_reference_nm": 800,
     "default_features": "median_normalized_bands",
     "uncertainty_unit": "image_or_image_group"
   },
@@ -23,6 +26,6 @@
     "plot_separately": true,
     "include_in_training": false,
     "include_in_main_validation": false,
-    "alignment": null
+    "alignment": "stage2_select_matching_wavelengths_before_normalization"
   }
 }

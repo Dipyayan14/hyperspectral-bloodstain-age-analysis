@@ -41,11 +41,11 @@ class Cube:
         self.removed = self.before - len(y)
         self.pixel_ids = self.coords[0] * gt.shape[1] + x
 
-    def normalized(self, y, x):
+    def normalized(self, y, x, *, indices=None):
         """Read original coordinates, rejecting excluded rows before indexing."""
         if not np.isin(y, self.rows).all():
             raise ValueError("Excluded or invalid sensor row")
-        spectra = self.raw[y, x][:, self.keep].astype(np.float64)
+        spectra = self.raw[y, x][:, self.keep if indices is None else indices].astype(np.float64)
         median = np.median(spectra, axis=1, keepdims=True)
         if not np.isfinite(spectra).all() or (median == 0).any():
             raise ValueError(f"Cannot normalize {self.code}: nonfinite data or zero median")

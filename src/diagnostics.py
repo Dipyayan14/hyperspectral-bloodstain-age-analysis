@@ -15,7 +15,7 @@ def pca(values):
     return centered @ components, center, components, fraction
 
 
-def panels(scores, rows, fraction, out):
+def panels(scores, rows, fraction, out, projection, seed):
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
 
@@ -31,7 +31,7 @@ def panels(scores, rows, fraction, out):
     fig.text(.075,.92,"Blood spectra by scene and age",size=19,weight="bold",color="#18354a")
     fig.text(.075,.86,"SOC710   /   Same pixels and axes in both views   /   White outlines mark image means",
              size=11,color="#455b70")
-    order = np.random.default_rng(0).permutation(len(scores))
+    order = np.random.default_rng(seed).permutation(len(scores))
     for ax, title, (groups, labels, palette) in zip(axes, ["Scene","Age"], palettes):
         colors = [palette[labels.index(g) if title == "Scene" else g] for g in groups]
         pixel_colors = np.repeat(colors,len(scores)//len(rows))
@@ -48,3 +48,41 @@ def panels(scores, rows, fraction, out):
     axes[0].set_ylabel(f"PC2 ({fraction[1]:.1%})")
     fig.savefig(out / "pca.png",dpi=150)
     plt.close(fig)
+    fig, ax = plt.subplots(figsize=(10,5.5))
+    ax.scatter(*scores.T,s=6,color="#a3b3c4",alpha=.23,lw=0,label="SOC710 fit")
+    f2 = scores.reshape(len(rows),-1,2)[[r["code"] for r in rows].index("F(2)")]
+    for data, marker, color, label in [(f2,"o","#006e79","F(2)"),(projection,"^","#c7441d","F(2k) projected")]:
+        ax.scatter(*data.T,marker=marker,s=11,alpha=.32,c=color,lw=0)
+        ax.scatter(*data.mean(axis=0),marker=marker,s=125,c=color,edgecolor="white",label=label)
+    ax.set(xlabel=f"PC1 ({fraction[0]:.1%})",ylabel=f"PC2 ({fraction[1]:.1%})")
+    ax.set_title("Cross-instrument projection   /   F(2k) excluded from PCA fit",loc="left",pad=15)
+    ax.legend(frameon=False)
+    ax.spines[["right","top"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out / "projection.png",dpi=150)
+
+    plt.close(fig)
+
+
+def shape_plot(main, holdout, waves, indices, ref, out):
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(2,2,figsize=(12,7),sharex=True,sharey=True)
+    groups = [[s for s in main if s[0]["scene"] == scene] for scene in ("F","E")]
+    groups.extend([[s for s in main if s[0]["scene"] not in ("F","E")],holdout])
+    for ax, group, title in zip(axes.flat,groups,["Scene F","Scene E","Scenes A–D","Separate camera"]):
+        for (_, c, _, x),color in zip(group,["#006d77","#d65630","#4847a3","#ab3867","#60912f","#936017"]):
+            mean = x.mean(axis=0)
+            for j, section in enumerate(np.split(np.arange(len(waves)),np.flatnonzero(np.diff(indices)>1)+1)):
+                ax.plot(waves[section],mean[section]/mean[ref],color=color,label=c.code if not j else None)
+        ax.axvline(waves[ref],ls=":",color="#788695")
+        ax.set_title(title,loc="left")
+        ax.legend(frameon=False,fontsize=8,ncol=2,loc="upper left")
+        ax.spines[["right","top"]].set_visible(False)
+        ax.grid(axis="y",color="#e6ebf0")
+    fig.suptitle(f"Mean blood spectra relative to {waves[ref]:.2f} nm   /   Visualization only",fontsize=15)
+    fig.supxlabel("Wavelength (nm)")
+    fig.supylabel("Relative mean reflectance")
+    fig.tight_layout()
+    fig.savefig(out / "shapes.png",dpi=140)
+    plt.close(fig)
+
