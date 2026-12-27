@@ -18,7 +18,7 @@ FAMILIES=["PLS","RBF","RF"]
 
 
 def save(name,rows):
-    with (OUT/(name+".csv")).open("w",newline="") as f:
+    with (OUT/(name+".csv")).open("w",newline="",encoding="utf-8") as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)

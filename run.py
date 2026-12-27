@@ -33,6 +33,9 @@ def main():
                 else:
                     from src.validate import run
             run()
+            if args.stage == "stage4":
+                from src.closing import render
+                render()
             if args.stage == "stage3":
                 from src.check_stage3 import verify
                 from src.stage3_report import render
