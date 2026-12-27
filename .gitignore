@@ -6,3 +6,5 @@ __pycache__/
 /submission.zip
 /submission.zip.sha256
 /.release-check-*/
+*.float
+HyperBlood*.zip

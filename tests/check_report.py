@@ -16,6 +16,150 @@ sys.path.insert(0,str(ROOT))
 from src import report
 
 
+# Zenodo record https://zenodo.org/records/3984905 lists HyperBlood.zip as 2.3 GB.
+ZENODO_DOWNLOAD_SIZE = "2.3 GB"
+# SHA-256 of the LF-normalised runtime guide (prose through asset row) in
+# v1.4:README.md. Pin the original observations even in a checkout without tags.
+RUNTIME_SHA256 = "fe08f838ccc9b523d8a52ce9fcb7471a8ef15b423eb6178257dadc1d41752215"
+
+
+def readme_versions():
+    """Return sourced version fields. Python itself is not a pip requirement."""
+    files = sorted((ROOT/"results").glob("*/manifest.json"))
+    files.append(ROOT/"results/stage1/spectra.json")
+    runs = {p.relative_to(ROOT).as_posix(): json.loads(p.read_text(encoding="utf8"))
+            for p in files}
+    python = {name: run["python"] for name,run in runs.items() if "python" in run}
+    assert python and len(set(python.values())) == 1, python
+    full = next(iter(python.values()))
+    where = ", ".join(python)
+
+    def package_version(package):
+        pins = {"requirements.txt": (ROOT/"requirements.txt").read_text().splitlines()}
+        for name,run in runs.items():
+            pins[name] = run.get("requirements",run.get("dependencies",[]))
+        versions = {name: line.split("==")[1] for name,lines in pins.items()
+                    for line in lines if line.lower().startswith(package+"==")}
+        assert "requirements.txt" in versions and len(versions)>1, package
+        assert len(set(versions.values()))==1, versions
+        return versions["requirements.txt"], ", ".join(versions)
+
+    return (full,where), (full.rsplit(".",1)[0],where+" (launcher major.minor)"), package_version("streamlit")
+
+
+def check_readme(study, readme):
+    """Verify numeric claims in context. Reject extra numbers, including links."""
+    def numbers(text):
+        return re.findall(r"\d+(?:[,.]\d+)*%?", text)
+
+    def extract(pattern):
+        match = re.search(pattern, study)
+        assert match, pattern
+        return match.group(1)
+
+    # Derive headline numbers from their specific report sentences or table rows.
+    abstract = study.split("## Abstract\n")[1].split("<!-- sources -->")[0]
+    fresh, total, draw, seed, runs, low, high, n, all_correct, n_all, p = numbers(
+        abstract.split("\n\nHour-level")[0])
+    camera = extract(r"(The observed camera shift was concentrated .*?either age pair\.)")
+    assert camera in readme
+    for phrase in (f"{fresh}/{total}", f"{low}–{high} of {n}", f"{all_correct}/{n_all}", f"p = {p}"):
+        assert phrase in readme
+    age = extract(r"only main-camera image in the (\d+)-hour class")
+    rf, baseline = [numbers(extract(r"(\| "+label+r" \| [^\n]+)"))[-1]
+                    for label in ("RandomForest", "Median baseline")]
+    samples = numbers(extract(r"(The \d+ main images came from only \d+ blood samples\.)"))
+    seeds = numbers(extract(r"Changing only the forest seed \(([^)]+)\)"))
+    sizes = [extract(r"seed \([^)]+\) with (\d+) trees"), extract(r"sensitivity check with (\d+) trees")]
+    blood = extract(r"We selected class (\d+) only")
+    meta = report.js("stage6/sources")
+    for value in (meta["doi"], meta["journal_doi"], meta["license_label"], meta["preprint"]):
+        assert value in study, value
+    assert all(x in readme for x in (meta["doi"], meta["journal_doi"], meta["preprint"]))
+    cfg = json.loads((ROOT/"config.json").read_text())["stage2"]
+    full_python, launcher, streamlit = readme_versions()
+    citation = (ROOT/"CITATION.cff").read_text(encoding="utf8")
+    version = re.search(r'(?m)^version: "([^"]+)"',citation)[1]
+    repo = re.search(r'(?m)^repository-code: "([^"]+)"',citation)[1]
+    assert repo+".git" in readme and f"{repo}/releases/tag/v{version}" in readme
+    record = meta["url"].split("/")[-1]
+    cc = meta["license_label"].split()[-2]
+    assert ZENODO_DOWNLOAD_SIZE == f"{meta['archive_bytes']/1e9:.1f} GB"
+    assert ZENODO_DOWNLOAD_SIZE+" (as listed on the Zenodo record)" in readme
+
+    guide = "v1.4:README.md"
+    metadata = "results/stage6/sources.json"
+    def sourced(origin, *values):
+        return [(str(value),origin) for value in values]
+
+    def result(*values):
+        assert all(str(v) in report_tokens for v in values), values
+        return sourced("REPORT.md",*values)
+
+    report_tokens = set(numbers(study))
+    def stage(n):
+        # Identifiers in commands and paths must name recorded stages.
+        name = f"results/stage{n}/"+("spectra.json" if n==1 else "manifest.json")
+        assert (ROOT/name).is_file() and f"stage{n}/" in study, name
+        return str(n),name
+
+    expected = {
+        "[Tag v": sourced("CITATION.cff",version,*numbers(repo),version),
+        "| Fresh or aged?": result(fresh,total,draw,seed),
+        "| Does the seed": result(runs,low,high,n),
+        "| All eligible": result(all_correct,n_all),
+        "| Training-label": result(p),
+        "| Age in hours": result(rf,baseline),
+        "| Four age": result(age),
+        "| Camera shift": result(*numbers(camera)),
+        "![Performance": [stage(4)], "![Observed": [stage(4)],
+        "The 13 main": result(*samples),
+        "Tested on Windows": sourced(guide,64)+[full_python,streamlit],
+        "git clone ": sourced("CITATION.cff",*numbers(repo)), "py -": [launcher],
+        "Open [the local": sourced(guide,"127.0.0.1",8501),
+        "Use a separate": sourced(guide,7),
+        "Setup downloads": [(record,metadata),
+                            (numbers(ZENODO_DOWNLOAD_SIZE)[0],meta["url"]+" + "+metadata),
+                            (record,metadata)],
+        "- **Spectra.": [stage(1)]+result(*numbers(extract(r"(F\(2k\))"))),
+        "- **Features.": [stage(2)]*3+sourced("config.json",*(c[1] for c in cfg["continua_nm"])),
+        "- **Models.": [stage(3)]*2+[stage(4)]*2,
+        "- **Seed stability.": [stage(4)]+result(seed,*seeds,*sizes)+[stage(7)]*3,
+        "- **Viewer.": [stage(3),stage(4),stage(4)],
+        "- **Assets.": [stage(1)]+result(blood)+sourced("config.json",cfg["plot_reference_nm"]),
+        "- **Checks.": [stage(6)], "- **Report.": [stage(6)]*2,
+        "HyperBlood by": sourced(metadata,cc,cc,*numbers(meta["doi"])*2,meta["age_table"],
+                                 *numbers(meta["preprint"])*2,*numbers(meta["journal_doi"])*2),
+        "This study applied": result(blood), "The code uses": sourced(metadata,cc,cc,cc),
+    }
+    for command in re.findall(r"(?m)^python run\.py stage\d+$", study):
+        expected[command] = result(*numbers(command))
+
+    # Validate full timing text (including units and operation names) before
+    # using the checked rows as sources. Unrecorded operations have no estimate.
+    timings = readme.split("### Runtime guide\n\n")[1].split("\n\n### Reproduction notes")[0]
+    original, *extra = timings.split("\n| Seed check |")
+    assert hashlib.sha256(original.encode()).hexdigest()==RUNTIME_SHA256, "Runtime guide differs from v1.4"
+    assert extra==[" not measured |\n| Mask audit | not measured |\n| Report generation | not measured |"]
+    for row in original.splitlines():
+        if numbers(row):
+            expected[row] = sourced(guide+" (Runtime guide)",*numbers(row))
+
+    for i,line in enumerate(readme.splitlines(),1):
+        got = numbers(line)
+        if not got:
+            continue
+        key = next((k for k in expected if line.startswith(k)),None)
+        assert key, f"README line {i} has unverified numbers {got}"
+        matches = expected.pop(key)
+        want = [value for value,_ in matches]
+        assert got==want, f"README line {i}: {got} expected {want}"
+        for position,(value,origin) in enumerate(matches,1):
+            print(f"README.md:{i} [{position}] {value} <- {origin}")
+    assert not expected, f"Missing README rows: {list(expected)}"
+    print(f"PASS: {len(numbers(readme))} README numeric occurrences checked")
+
+
 def check_seeds():
     base=ROOT/"results/stage7"
     info=report.js("stage7/manifest")
@@ -168,6 +312,7 @@ def check():
     assert len(null)==test["n"] and hits==test["at_least_observed"]
     close((hits+1)/(len(null)+1),test["p"])
     check_seeds()
+    check_readme(actual,(ROOT/"README.md").read_text(encoding="utf8"))
     words=len(actual.split("## Abstract\n")[1].split("<!-- sources -->")[0].split())
     assert words<=200
     print(f"PASS: {len(got)} numeric occurrences, {words} abstract words, {len(null)} permutation scores. Saved sources and local links verified.")
