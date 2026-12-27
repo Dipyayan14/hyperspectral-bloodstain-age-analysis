@@ -1,15 +1,5 @@
 # Hyperspectral Bloodstain Age Analysis: A Leave-Scene-Out Validation Study
 
-**Name** [Dipyayan Sinha]
-
-**Enrolment no.** [042200300004014]
-
-**Supervisor** [Dr. Sourav Dey Roy]
-
-**Department** [C.S.E (Cyber Security)]
-
-**Date** [31/12/26]
-
 ## Abstract
 
 **Fresh versus aged.** A RandomForest trained on raw spectra classified **12/13 images correctly** under leave-one-scene-out validation (LOSO) with 256 training pixels per image and prespecified seed 42. Across 10 additional forest seeds, it classified 11–12 of 13 images correctly with the same training draw. With all eligible training pixels it classified **11/13** correctly. The post hoc training-label permutation test gave **p = 0.016** for the fixed draw.
