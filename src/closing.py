@@ -94,11 +94,11 @@ def scatter(data):
         # Move crowded annotations away from the observations, without jittering data.
         labels={"F(1)":(4,-17),"A(1)":(-36,14),"C(1)":(-9,34),
                 "B(1)":(8,-23),"E(1)":(14,18),"F(1a)":(26,-2),
-                "F(1s)":(-32,-20),"D(1)":(6,8),"F(2)":(11,-12)}
+                "F(1s)":(-19,-30),"D(1)":(6,8),"F(2)":(11,-12)}
         if m=="PLS":
             labels.update({"F(1s)":(-24,-16),"C(1)":(-6,20),"E(1)":(8,5)})
         if m=="median_hours":
-            labels.update({"D(1)":(-40,-6),"E(1)":(13,-34),"B(1)":(18,-18),
+            labels.update({"D(1)":(-34,-9),"E(1)":(13,-34),"B(1)":(18,-18),
                            "F(7)":(6,-15),"F(21)":(6,-15)})
         for code,true,pred in data["LOSO",m]:
             ax.scatter(true,pred,s=45,c=color,edgecolors="white",lw=.75)
@@ -189,7 +189,7 @@ def render():
         return f"{float(r[prefix+'_fresh_fraction']):.2%} {r[prefix+'_prediction']} " + ("✓" if r[prefix+'_correct']=="1" else "✗")
     table(["Image","True","LOSO 256","LOSO all","LOIO 256","LOIO all"],
           [[r["image"],r["truth"]]+[cell(r,p) for p in ["LOSO_fixed","LOSO_all","LOIO_fixed","LOIO_all"]] for r in rows])
-    print("\n".join(lines[4:]))
+    print("\n".join(lines[4:]).replace("✓","yes").replace("✗","no"))
     table(["Split","Budget","Scenes","Correct","Accuracy","Balanced accuracy","Misclassified"],
           [[r["protocol"],"256" if r["budget"]=="fixed" else "all",r["group"],
             f"{r['correct']}/{r['n']}",f"{r['accuracy']:.2%}",
